@@ -35,7 +35,7 @@ Maven is extensible with _plugins_. Every plugin has _goals_ which run at specif
 Maven uses a well-defined project structure with a specific folder for all project files.
 Mavens allows projects to consist of many submodules and transparent dependency management.
 
-**Alternatives:** Gradle, Ant
+**Alternatives:** Gradle, ~~Ant~~
 
 ### [Docker](https://docs.docker.com/desktop/install/windows-install/)
 
