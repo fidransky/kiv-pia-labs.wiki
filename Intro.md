@@ -7,7 +7,7 @@
 ## Why Java?
 
 We know that Java isn't exactly an exciting language to learn - it's old, it's verbose, it may not be very performant. 
-However, while Java may not be as fast as Go, as popular as JavaScript or as ubiquitous as PHP, it's still [the 3rd most popular programming language](https://www.tiobe.com/tiobe-index/) in the world.
+However, while Java may not be as fast as Go, as popular as JavaScript or as ubiquitous as PHP, it's still [the 3rd most popular programming language](https://www.tiobe.com/tiobe-index/) in the world and it's [not going anywhere](https://github.com/readme/featured/java-programming-language).
 For a good reason - Java is very stable and there's a library for _everything_ so you don't have to reinvent the wheel.
 
 ## Tools
