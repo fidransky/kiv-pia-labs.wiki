@@ -2,7 +2,7 @@
 
 - about lecturer, subject objectives, labs plan and semester project
 - install all necessary tools
-- docker quick start
+- Docker quick start
 
 ## Why Java?
 
