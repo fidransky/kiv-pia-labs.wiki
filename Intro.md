@@ -42,6 +42,8 @@ Mavens allows projects to consist of many submodules and transparent dependency 
 Docker lets you build and run containerized applications without the hassle of setting up local dev environment.
 You'll learn more about Docker during the next semester in KIV/CICD subject.
 
+We're going to use Docker to run accompanying apps without having to install them locally.
+
 **Related:** Docker Compose
 
 **Alternatives:** Podman
