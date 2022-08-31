@@ -4,7 +4,7 @@ Each topic has own page with materials.
 
 ## Intended Order
 
-1. Intro
+1. [Intro](https://github.com/fidransky/kiv-pia-labs/wiki/Intro)
 2. [Servlets](https://github.com/fidransky/kiv-pia-labs/wiki/Servlets)
 3. IoC, DI, Spring
 4. WS API - REST
