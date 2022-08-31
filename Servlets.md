@@ -2,7 +2,7 @@
 
 ### Why are we learning servlets?
 
-Because they are there. Whenever you implement a RESTfull service or a web application using ThymeLeaf, JSP, JSF
+Because they are there. Whenever you implement a RESTful service or a web application using ThymeLeaf, JSP, JSF
 or any other templating engine, these are always based on the Servlet API. When using Spring MVC, there is an embedded
 Tomcat (or other Servlet Container) serving your requests. And when you encounter an exception, it is always
 good to have at least a basic understanding of all the listeners/filters/servlets that you may find in the stack trace.
@@ -48,8 +48,8 @@ can also use it programatically. It is important to understand the difference be
 and other types of mapping. All types are described in the `javax.servlet.DispatcherType` enum.
 
 `REQUEST` is being used when the initial request is being processed, other types are there to process "calls"
-within the context of your application. Inside your servlet you may for example ask the dispather to `FORWARD`
-the request to some other uri.
+within the context of your application. Inside your servlet you may for example ask the dispatcher to `FORWARD`
+the request to some other URI.
 
 By default, all forwards and includes are being handled within the same context.
 
