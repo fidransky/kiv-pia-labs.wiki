@@ -1,6 +1,6 @@
-This folder holds all materials for KIV/PIA labs.
+This wiki holds all materials for KIV/PIA labs.
 
-Each topic has own folder with materials.
+Each topic has own page with materials.
 
 ## Intended Order
 
