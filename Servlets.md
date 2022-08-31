@@ -1,5 +1,3 @@
-# Servlets
-
 ## Why?
 
 ### Why are we learning servlets?
