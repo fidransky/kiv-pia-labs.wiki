@@ -1,3 +1,8 @@
+TOTD:
+
+- Java web app low-level basics
+- blocking (Servlet) vs. non-blocking (Reactive) stack
+
 ## Why?
 
 ### Why are we learning servlets?
