@@ -1,6 +1,6 @@
 **Target of the day:**
 
-- about lecturer, subject objectives and semester project
+- about lecturer, subject objectives, labs plan and semester project
 - install all necessary tools
 - docker quick start
 
