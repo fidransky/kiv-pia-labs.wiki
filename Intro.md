@@ -22,11 +22,11 @@ IntelliJ IDEA by JetBrains is a popular IDE (integrated development environment)
 
 JDK 17 is the current long term support Java Development Kit version.
 Adoptium (successor of AdoptOpenJDK) is a working group providing an open-source JDK distribution to the public.
-Eclipse Temurin is the open source Java SE build based upon OpenJDK.
+Eclipse Temurin is the open-source Java SE build based upon OpenJDK.
 
 **Alternatives:** Oracle OpenJDK, Amazon Corretto, GraalVM etc.
 
-### [Maven](https://maven.apache.org/download.cgi)
+### [Apache Maven](https://maven.apache.org/download.cgi)
 
 > Maven is a build automation tool used primarily for Java projects.
 
@@ -47,3 +47,9 @@ We're going to use Docker to run accompanying tools without having to install th
 **Related:** Docker Compose
 
 **Alternatives:** Podman
+
+### [Apache Tomcat](https://github.com/fidransky/tomcat/pkgs/container/tomcat)
+
+Tomcat is an open-source web server and servlet container. It implements [Jakarta Servlet](https://projects.eclipse.org/projects/ee4j.servlet), [Jakarta Server Pages](https://projects.eclipse.org/projects/ee4j.jsp), [Jakarta Expression Language](https://projects.eclipse.org/projects/ee4j.el), [Jakarta WebSocket](https://projects.eclipse.org/projects/ee4j.websocket), [Jakarta Annotations](https://projects.eclipse.org/projects/ee4j.ca) and [Jakarta Authentication](https://projects.eclipse.org/projects/ee4j.authentication) specifications.
+
+**Alternatives:** Jetty, Netty
