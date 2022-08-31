@@ -1,4 +1,4 @@
-TOTD:
+**TOTD:**
 
 - Java web app low-level basics
 - blocking (Servlet) vs. non-blocking (Reactive) stack
