@@ -80,8 +80,8 @@ External libraries often don't use class annotations on their services. In order
 @Configuration
 public class NumberConfiguration {
 	@Bean
-	public NumberService randomNumberService(Random random) {
-		return new RandomNumberService(random);
+	public NumberService randomNumberService(RandomGenerator randomGenerator) {
+		return new RandomNumberService(randomGenerator);
 	}
 }
 ```
