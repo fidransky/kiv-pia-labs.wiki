@@ -29,7 +29,7 @@ Spring Framework provides a unified API for many tasks (messaging, persistence, 
 
 **Spring vs. Spring Boot**
 
-Spring Boot, build on top of Spring Framework, is one of the modern Java web app frameworks focused on developer experience and development speed.
+Spring Boot, built on top of Spring Framework, is one of the modern Java web app frameworks focused on developer experience and development speed.
 
 Set of features quoted from the [official web](https://spring.io/projects/spring-boot):
 
@@ -50,7 +50,7 @@ By default, beans are created only once during application context creation and 
 
 Defining beans using class annotations is the most straightforward, yet not always viable option. You just annotate your classes with one of following annotations:
 
-- `@Component` - generic type of bean, use `@Service`, `@Repository` etc. instead
+- `@Component` - generic type of bean, use `@Service`, `@Repository` etc. meta-annotations instead
 - `@Service` - bean containing some logic
 - `@Repository` - bean providing data access
 - `@Controller` - bean providing web layer I/O
