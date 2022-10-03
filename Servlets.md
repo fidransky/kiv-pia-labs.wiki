@@ -69,10 +69,6 @@ All three stores can be used to store _any_ Java object but each one is useful f
 - **Session** attributes are meant for contextual information, such as user identification.
 - **Request** attributes are meant for specific request info, such as query results.
 
-<!--
-source: https://stackoverflow.com/a/15433931
--->
-
 ### Servlet vs. Reactive stack
 
 Generally, request processing consists of three main steps:
@@ -403,3 +399,11 @@ public void requestDestroyed(ServletRequestEvent sre) {
 We have learned about low-level Servlet API and implemented a simple app which does some request/response operations, handles errors and measures request processing time. We have also touched on differences between blocking (Servlet) and non-blocking (Reactive) stack.
 
 **Note:** Throughout this lab, we have worked with Java Servlet API. Due to recent Java licensing changes, the same is now called Jakarta Servlet API. This change includes moving all classes and interfaces from `javax.servlet.*` package to `jakarta.servlet.*` package. Apache Tomcat started to use Jakarta Servlet API in version 10 so all apps deployed to it must be migrated to Jakarta Servlet API first.
+
+## Sources
+
+- https://www.slideshare.net/SimoneBordet/servlet-31-async-io
+- https://www.infoq.com/articles/Servlet-and-Reactive-Stacks-Spring-Framework-5/
+- https://www.hackerearth.com/practice/notes/asynchronous-servlets-in-java/
+- https://stackoverflow.com/a/15433931
+- https://stackoverflow.com/a/56806022
