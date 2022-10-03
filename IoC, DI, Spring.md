@@ -516,7 +516,7 @@ Spring provides two separate projects for web app development:
 1. [Spring MVC](https://docs.spring.io/spring-framework/docs/current/reference/html/web.html#spring-web) - web apps on servlet stack (blocking I/O)
 2. [Spring WebFlux](https://docs.spring.io/spring-framework/docs/current/reference/html/web-reactive.html#spring-webflux) - web apps on reactive stack (non-blocking I/O)
 
-See the differences of using Spring WebFlux in contrast to Spring MVC (which we used throughout this lab) in commit 9b997b5.
+See the differences of using Spring WebFlux in contrast to Spring MVC (which we used throughout this lab) in [commit 9b997b5](https://github.com/fidransky/kiv-pia-labs/commit/9b997b5062a1577538723db5fb5b942ecc4536f6).
 
 ## Sources
 
