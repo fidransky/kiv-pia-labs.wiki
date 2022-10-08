@@ -510,7 +510,7 @@ It doesn't. We have to tell Spring which one we want to use. There are multiple 
 2. make one bean primary - use the `@Primary` annotation to make Spring use that one, unless it's told otherwise
 3. use qualifier (preferred) - use the `@Qualifier` annotation with value set to bean name
 
-#### 4.5 Use `@RequestScope` to re-create bean for each request
+#### 4.6 Use `@RequestScope` to re-create bean for each request
 
 With the `ConstantNumberService` implemented, use it to play with scoped beans. We can tell Spring to recreate given bean before each request using the `@RequestScope` annotation. This way, we can force the `ConstantNumberService` implementation to actually return random numbers, just by defining the bean differently:
 
