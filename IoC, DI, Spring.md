@@ -422,7 +422,7 @@ public NumberService randomNumberService(RandomGenerator randomGenerator) {
 
 #### 4.3 Inject the bean into the controller
 
-Finally, inject the defined `randomNumberService` bean into the controller. There are three autowiring strategies:
+Inject the defined `randomNumberService` bean into the controller. There are three autowiring strategies:
 
 1. constructor-based injection (preferred)
 2. setter-based injection
@@ -458,7 +458,20 @@ private NumberService numberService;
 
 By default, Spring falls back to using autowiring by type. As a result, autowiring works even though our `NumberService` bean is named `randomNumberService` (rather than `numberService`).
 
-#### 4.4 Implement `NumberService` once again
+#### 4.4 Add `GET /number` endpoint returning random numbers
+
+Finally, add a `getRandomNumber` controller method and use the injected `randomNumberService` to return random numbers.
+
+```java
+@GetMapping("/number")
+public String getRandomNumber() {
+	return numberService.getNumber().toString();
+}
+```
+
+Now, accessing `GET /pia-labs/spring/number` endpoint returns random numbers 🎉
+
+#### 4.5 Implement `NumberService` once again
 
 Let's create one more `NumberService` implementation: `ConstantNumberService` which returns constant number set by constructor. Then, register it as a bean called `constantNumberService`.
 
