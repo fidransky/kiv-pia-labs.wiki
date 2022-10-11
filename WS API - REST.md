@@ -74,8 +74,9 @@ Create two Maven submodules under _pia-labs_ module:
 In IntelliJ IDEA:
 
 1. open _File > New > Module..._ dialog
-2. uncheck _Add sample code_
-3. leave parent _pia-labs_
+2. set submodule name
+3. uncheck _Add sample code_
+4. leave parent _pia-labs_
 
 Move things around:
 
