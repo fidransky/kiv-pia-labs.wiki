@@ -8,13 +8,13 @@
 
 ### WS API
 
-Web service APIs in general are application APIs callable from other applications (also client) using web facilities. Various protocols may be used on the web: HTTP and SSE, WebSocket, RSocket, gRPC etc. Additionally, different data formats may be used within a protocol: JSON, XML, YAML - you name it. It's all WS APIs. Here, we're going to focus on APIs using HTTP and JSON, purely because that's the most common combination.
+Web service APIs in general are application APIs callable from other applications (also client) using web facilities. Various protocols may be used on the web: HTTP and SSE, WebSocket, RSocket, gRPC etc. Additionally, different data formats may be used within a protocol: JSON, XML, YAML - you name it. It's all WS APIs.
 
-As with any API, what makes a good WS API is not only its implementation but (just as importantly) its documentation. Without an up-to-date, exhaustive and precise documentation, clients are forced to try what works and fail repeatedly, rather than implement an optimal solution on the first try.
+As with any API, what makes a good WS API is not only its implementation but (just as importantly) its documentation. Without an up-to-date, exhaustive and precise documentation, clients are forced to try what works and fail repeatedly, rather than implement an optimal solution on the first(-ish) try.
 
 ### API-first vs. code-first approach
 
-In **API-first** approach, solution architects design the API first and test it, without implementing a single line of code. Only then, programmers grab the API specs and start implementing the API - possibly the server-side and clients at the same time. Ideally, the API specs are used to generate some baseline code, making it part of the development process. That way, the API is guaranteed to remain in sync with the documentation.
+In **API-first** approach, solution architects design the API first and test it in the wild, without implementing a single line of code. Only then, programmers grab the API specs and start implementing the API - possibly the server- and client-side at the same time. Ideally, the API specs are used to generate some baseline code, making the code generation a part of the development process. That way, the API is guaranteed to remain in sync with the documentation.
 
 In **code-first** approach, the API is implemented first and later, the API documentation is extracted from the code. Until the code is finished and annotated, API documentation is non-existent, meaning that parallel development of WS API server and clients is not possible. While suboptimal, this approach may still be used in cases where API is already implemented - you just sprinkle the code with annotations and generate the docs.
 
@@ -34,6 +34,10 @@ on REST API to understand the basics, namely:
 - HTTP methods and their usage
 - HTTP status codes and their meaning
 - Resource naming aka URI assembly
+
+Additionally, take a look at [Richardson Maturity Model](https://martinfowler.com/articles/richardsonMaturityModel.html) where steps toward REST API are described using four hierarchy levels.
+
+![diagram showing four levels of Richardson's REST maturity model](richardson-maturity-model.png "Richardson Maturity Model")
 
 #### JSON, XML, YAML or what?
 
@@ -94,18 +98,20 @@ What we did here was to make sure that the app core is not dependent on the tran
 
 Starting with today's lab, we're going to gradually implement a simple chat rooms web app implementing following features:
 
-- chat rooms management
+- chat rooms management - create, search, view details, join
 - user registration and login (lab 9)
 - real-time message sending and receiving (lab 8)
 - permanent storage in relational database (lab 10 and 11)
 
-In [commit `e963d22`](https://github.com/fidransky/kiv-pia-labs/commit/e963d227e5cd6dba9c9b13d33b60046a1846c295), there's an initial implementation of core domain classes, services and in-memory repositories for the app. It's currently implemented to return `Mono` and `Flux` generic types of [Project Reactor](https://projectreactor.io/) which is a library backing Spring WebFlux implementation of non-blocking I/O.
+In [commit `e963d22`](https://github.com/fidransky/kiv-pia-labs/commit/e963d227e5cd6dba9c9b13d33b60046a1846c295), there's an initial implementation of core domain classes, services and in-memory repositories for the app. It's currently implemented to return `Mono` and `Flux` generic types of [Project Reactor](https://projectreactor.io/) - a library backing Spring WebFlux implementation of non-blocking I/O.
 
 Go through the code to get a grasp of how the code is structured, what the individual methods do and how they work together. Feel free to opt out of the Reactor implementation in favor of the more traditional approach.
 
 ### 3. Inspect and extend OpenAPI specs
 
 Open [`src/main/resources/api.yaml` file](https://github.com/fidransky/kiv-pia-labs/blob/master/pia-labs-web/src/main/resources/api.yaml) from _pia-labs-web_ submodule in a text editor of your choice and read its comments carefully.
+
+Download and add the `api.yaml` file to your project's `src/main/resources/` folder.
 
 Document your existing endpoints in the OpenAPI specs file. In my case, I have implemented the following endpoints in `HelloWorldController`:
 
@@ -123,6 +129,7 @@ Add OpenAPI annotations to the `dependencies` section of your `pom.xml` file in 
 <dependency>
 	<groupId>io.swagger.core.v3</groupId>
 	<artifactId>swagger-annotations</artifactId>
+	<version>2.2.2</version>
 </dependency>
 ```
 
