@@ -88,8 +88,9 @@ Move things around:
 6. Make sure everything works at this point
 7. Make _pia-labs-web_ depend on _pia-labs-core_ by adding it to its `dependencies` section
 8. Create `cz.zcu.kiv.pia.labs` package in _pia-labs-core/src/main/java_
-9. Move `cz.zcu.kiv.pia.labs.number` package to _pia-labs-core_
-10. Make sure everything works at this point
+9. Add `org.springframework:spring-context` dependency to the _pia-labs-core_ submodule
+10. Move `cz.zcu.kiv.pia.labs.number` package to _pia-labs-core_ submodule
+11. Make sure everything works at this point
 
 What we did here was to make sure that the app core is not dependent on the transport layer (here, HTTP) and therefore our app follows the _Clean/Onion Architecture_ principles.
 
@@ -110,7 +111,7 @@ Go through the code to get a grasp of how the code is structured, what the indiv
 
 ### 3. Inspect and extend OpenAPI specs
 
-Open [`src/main/resources/api.yaml` file](https://github.com/fidransky/kiv-pia-labs/blob/master/pia-labs-web/src/main/resources/api.yaml) from _pia-labs-web_ submodule in a text editor of your choice and read its comments carefully.
+Open [`src/main/resources/api.yaml` file](https://github.com/fidransky/kiv-pia-labs/blob/master/pia-labs-web/src/main/resources/api.yaml) from _pia-labs-web_ submodule in a text editor of your choice and read its contents carefully.
 
 Download and add the `api.yaml` file to your project's `src/main/resources/` folder.
 
@@ -131,6 +132,16 @@ Add OpenAPI annotations to the `dependencies` section of your `pom.xml` file in 
 	<groupId>io.swagger.core.v3</groupId>
 	<artifactId>swagger-annotations</artifactId>
 	<version>2.2.2</version>
+</dependency>
+```
+
+Add Jackson (JSON serializer) to the `dependencies` section of your `pom.xml` file in the _pia-labs-web_ submodule:
+
+```xml
+<dependency>
+	<groupId>com.fasterxml.jackson.core</groupId>
+	<artifactId>jackson-databind</artifactId>
+	<version>2.13.4</version>
 </dependency>
 ```
 
@@ -157,7 +168,7 @@ Next, add OpenAPI generator plugin to the `build > plugins` section, copying the
 
 ### 5. Generate the baseline code
 
-With the OpenAPI generator Maven plugin configured, let's use it to generate some source code. The plugin is configured to execute in `generate-sources` phase of Maven lifecycle. Run `mvn compile` in _pia-labs-web_ submodule to execute it.
+With the OpenAPI generator Maven plugin configured, let's use it to generate some source code. The plugin is configured to execute in `generate-sources` phase of Maven lifecycle. Run `mvn compile` in _pia-labs_ module to execute it.
 
 Then, open `target/generated-sources/openapi/src/main/java/` folder in _pia-labs-web_ submodule to see what it generated.
 
@@ -170,6 +181,88 @@ Implement the following interfaces as Spring `@RestController`s using core servi
 - `RoomsApi`
 - `UsersApi`
 - `MessagesApi`
+
+#### 6.1 Implement `RoomsApi` interface
+
+Add a new `RoomController` class implementing `RoomsApi` interface, annotated with `@RestController` in `cz.zcu.kiv.pia.labs.chat.controller` package of the _pia-labs-web_ submodule:
+
+```java
+package cz.zcu.kiv.pia.labs.chat.controller;
+
+import cz.zcu.kiv.pia.labs.chat.rest.api.RoomsApi;
+import org.springframework.stereotype.Controller;
+
+@Controller
+public class RoomController implements RoomsApi {
+}
+```
+
+Use IDE to bootstrap methods of the interface - for example, by pressing _Alt+Shift+Enter_.
+
+As an example, let's implement the `listRooms` endpoint now. Use dependency injection to autowire `RoomService` to the controller. Then, call `RoomService#searchRooms` method to retrieve chat rooms, optionally filtered by name:
+
+```java
+var result = roomService.searchRooms(name);
+
+return ResponseEntity.ok(result);
+```
+
+As expected, this doesn't work: the `RoomService#searchRooms` method returns a collection of `cz.zcu.kiv.pia.labs.chat.domain.Room` while we need to return the generated model class. We need to map `Room` to `RoomVO`.
+
+There's many ways how to map one object to another: libraries such as Dozer or MapStruct serve exactly this purpose. Here, to keep things simple, we're going to use Spring's built-in `ConversionService`.
+
+To map custom objects, Spring's `ConversionService` uses converters. Implement one such converter mapping `Room` to `RoomVO`:
+
+```java
+package cz.zcu.kiv.pia.labs.chat.converter.rest;
+
+import cz.zcu.kiv.pia.labs.chat.domain.Room;
+import cz.zcu.kiv.pia.labs.chat.rest.model.RoomVO;
+import org.springframework.core.convert.converter.Converter;
+
+public class RoomToRoomVOConverter implements Converter<Room, RoomVO> {
+	@Override
+	public RoomVO convert(Room source) {
+		return new RoomVO()
+				.id(source.getId())
+				.name(source.getName());
+	}
+}
+```
+
+Next, configure `ConversionService` to use the newly created converter (implemented using Spring WebFlux, implement `WebMvcConfigurer` if you're using Spring MVC):
+
+```java
+package cz.zcu.kiv.pia.labs.chat.converter;
+
+import cz.zcu.kiv.pia.labs.chat.converter.rest.RoomToRoomVOConverter;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.format.FormatterRegistry;
+import org.springframework.web.reactive.config.WebFluxConfigurer;
+
+@Configuration
+public class RestConverterConfig implements WebFluxConfigurer {
+	@Override
+	public void addFormatters(FormatterRegistry registry) {
+		registry.addConverter(new RoomToRoomVOConverter());
+	}
+}
+```
+
+Finally, autowire `ConversionService` to the controller and use it to map the collection of `Room`s to `RoomVO`s:
+
+```java
+var result = roomService.searchRooms(name)
+		.map(room -> conversionService.convert(room, RoomVO.class))
+		.collectList()
+		.block();
+
+return ResponseEntity.ok(result);
+```
+
+#### 6.2 Explore the implementation of other endpoints
+
+In [`cz.zcu.kiv.pia.labs.chat.controller` package at GitHub](https://github.com/fidransky/kiv-pia-labs/blob/master/pia-labs-web/src/main/java/cz/zcu/kiv/pia/labs/chat/controller/), all REST endpoints are implemented. See how it's done and replicate it in your project.
 
 ## Sources
 
