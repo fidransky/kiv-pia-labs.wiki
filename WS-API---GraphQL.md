@@ -251,7 +251,7 @@ return roomService.searchRooms(name)
 
 #### 6.2 Call the query using GraphiQL
 
-Open [http://localhost:8080/pia-labs/spring/graphiql] in your browser, browse through generated documentation and try to run some queries.
+Open http://localhost:8080/pia-labs/spring/graphiql in your browser, browse through generated documentation and try to run some queries.
 
 #### 6.3 Explore the implementation of other operations
 
