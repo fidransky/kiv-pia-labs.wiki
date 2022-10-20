@@ -112,7 +112,7 @@ Define some beans used by Spring to:
 - fill view with variables and actually render HTML (`templateEngine`)
 - put it together - lookup HTML template by view name and render it into a `View` (`viewResolver`)
 
-Copy the bean definitions [from GitHub](https://github.com/fidransky/kiv-pia-labs/blob/2ea429ff5a2e279e2e2b904ae7e05b48aa006f84/pia-labs-web/src/main/java/cz/zcu/kiv/pia/labs/ThymeleafConfig.java) (implemented using Spring WebFlux, see WARNINGs if you're using Spring MVC).
+Copy the bean definitions [from GitHub](https://github.com/fidransky/kiv-pia-labs/blob/54136841684ce0b607b876064567ad49d4f2ae4f/pia-labs-web/src/main/java/cz/zcu/kiv/pia/labs/ThymeleafConfig.java) (implemented using Spring WebFlux, see WARNINGs if you're using Spring MVC).
 
 ### 2. Make `HelloWorldController` use Thymeleaf to render greeting
 
