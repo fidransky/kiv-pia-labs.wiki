@@ -89,7 +89,7 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class ThymeleafConfig implements WebFluxConfigurer {
-	// Copy bean definition from GitHub
+	// TODO: Copy bean definition from GitHub
 
 	@Override
 	public void configureViewResolvers(ViewResolverRegistry registry) {
