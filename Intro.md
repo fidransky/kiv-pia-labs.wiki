@@ -55,3 +55,9 @@ We're going to use Docker to run accompanying tools without having to install th
 Tomcat is an open-source web server and servlet container. It implements [Jakarta Servlet](https://projects.eclipse.org/projects/ee4j.servlet), [Jakarta Server Pages](https://projects.eclipse.org/projects/ee4j.jsp), [Jakarta Expression Language](https://projects.eclipse.org/projects/ee4j.el), [Jakarta WebSocket](https://projects.eclipse.org/projects/ee4j.websocket), [Jakarta Annotations](https://projects.eclipse.org/projects/ee4j.ca) and [Jakarta Authentication](https://projects.eclipse.org/projects/ee4j.authentication) specifications.
 
 **Alternatives:** Jetty, Netty, Undertow etc.
+
+### [Node.js and npm](https://nodejs.org/en/download/)
+
+TODO: description
+
+**Alternatives:** Yarn

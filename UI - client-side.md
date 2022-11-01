@@ -9,7 +9,7 @@
 
 Since there's only one HTML page downloaded from the server, client-side rendered apps are also called SPAs (single-page applications).
 
-Clearly, when JavaScript is not available, **nothing else** than the small HTML skeleton is rendered. The _JavaScript not available_ situation happens more frequently than you might think. Except for the obvious case when users have JS disabled, there are other occurrences:
+Clearly, when JavaScript is not available, **nothing else** but the small HTML skeleton is rendered. The _JavaScript not available_ situation happens more frequently than you might think. Except for the obvious case when users have JS disabled, there are other occurrences:
 
 - JavaScript failed to download
 - JavaScript hasn't finished downloading yet, resulting in _a flash of blank screen_
