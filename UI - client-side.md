@@ -338,3 +338,4 @@ Use `GraphQLClient` in `RoomService` to load chat rooms list using GraphQL API i
 ## Sources
 
 - https://gomakethings.com/spas-were-a-mistake/
+- https://reactjs.org/docs/getting-started.html
