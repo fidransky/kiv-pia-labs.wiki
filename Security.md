@@ -141,7 +141,7 @@ With the authentication now implemented in core and web layer, we'll continue by
 
 Additionally, we'll add a logout button leading to the Spring Security-generated logout page.
 
-#### 3.1 Add Thymeleaf Spring Security integration modules
+#### 3.1 Add [Thymeleaf Spring Security integration modules](https://github.com/thymeleaf/thymeleaf-extras-springsecurity)
 
 Add `org.thymeleaf.extras:thymeleaf-extras-springsecurity5:3.0.4.RELEASE` dependency to _pia-labs-web_ submodule.
 
