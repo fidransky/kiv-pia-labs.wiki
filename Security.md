@@ -79,7 +79,7 @@ Add Spring Security BOM (Bill of Materials) dependency to the _pia-labs_ parent 
 ```
 
 **NOTE:** If you're using Spring WebFlux, make sure to use release candidate (RC) version `5.8.0-RC1` of Spring Security because of [a bug](https://github.com/spring-projects/spring-security/issues/11716) impacting our chat rooms app.  
-To use RC versions, you'll also need to [configure Spring milestone repository](https://docs.spring.io/spring-security/reference/getting-spring-security.html) so that Maven downloads the dependencies from there.
+To use RC versions, you'll also need to [configure Spring milestone repository](https://docs.spring.io/spring-security/reference/getting-spring-security.html#maven-repositories) so that Maven downloads the dependencies from there.
 
 Further differences between Spring MVC and Spring WebFlux are noted below.
 
