@@ -139,7 +139,8 @@ When you run the app now, Spring will complain that there are two implementation
 
 ## Sources
 
+- https://www.marcobehler.com/guides/spring-transaction-management-transactional-in-depth
 - https://www.baeldung.com/spring-jdbc-jdbctemplate
+- https://technology.amis.nl/software-development/performance-and-tuning/spring-blocking-vs-non-blocking-r2dbc-vs-jdbc-and-webflux-vs-web-mvc/
 - https://hantsy.github.io/spring-r2dbc-sample/database-client.html
 - https://medium.com/swlh/working-with-relational-database-using-r2dbc-databaseclient-d61a60ebc67f
-- https://technology.amis.nl/software-development/performance-and-tuning/spring-blocking-vs-non-blocking-r2dbc-vs-jdbc-and-webflux-vs-web-mvc/
