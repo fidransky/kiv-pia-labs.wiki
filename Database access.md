@@ -49,7 +49,7 @@ docker run -it --rm --name mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=root mysql:
 Connect to the container's terminal, open MySQL client and see the DB contents:
 
 ```sh
-mysql -uroot -proot
+mysql --user=root --password=root
 ```
 
 ### 2. Make services `@Transactional`
