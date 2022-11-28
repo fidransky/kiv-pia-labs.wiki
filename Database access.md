@@ -93,7 +93,7 @@ Create a new `@Configuration` class called `JdbcConfig` in the _pia-labs-dao-jdb
 
 Define `javax.sql.DataSource` and `org.springframework.jdbc.support.JdbcTransactionManager` beans there using `@Value` to get the externalized connection properties from `application.properties` file.
 
-Annotated the `JdbcConfig` with `@EnableTransactionManagement` annotation to activate Spring's transaction processing.
+Annotate the `JdbcConfig` with `@EnableTransactionManagement` annotation to activate Spring's transaction processing.
 
 #### 3.4 Populate the database
 
