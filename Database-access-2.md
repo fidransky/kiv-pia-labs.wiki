@@ -28,7 +28,7 @@ Generally, database migration engines store all applied migration scripts _somew
 In Java, two migrations engines are commonly used:
 
 - [Liquibase](https://www.liquibase.org/)
-- [*Flyway*](https://flywaydb.org/)
+- [**Flyway**](https://flywaydb.org/)
 
 ## Practice
 
