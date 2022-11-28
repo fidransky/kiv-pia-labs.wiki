@@ -54,11 +54,11 @@ Add `dev.miku:r2dbc-mysql:0.8.2.RELEASE` dependency for [MySQL implementation of
 
 Define R2DBC connection properties in `application.properties` file:
 
-- *host:* `localhost`
-- *port:* `3306`
-- *schema:* `pia_labs`
-- *username:* `root`
-- *password:* `root`
+- host: `localhost`
+- port: `3306`
+- schema: `pia_labs`
+- username: `root`
+- password: `root`
 
 #### 2.3 Configure R2DBC connection
 
