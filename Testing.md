@@ -54,6 +54,7 @@ End-to-end tests run similar scenarios as real clients, either using actual brow
 Following e2e testing tools are commonly used (not only in Java):
 
 - [**Playwright**](https://playwright.dev/)
+- [Robot Framework](https://robotframework.org/)
 - [Cypress](https://www.cypress.io/)
 - [Selenium](https://www.selenium.dev/)
 - [Appium](https://appium.io/)
