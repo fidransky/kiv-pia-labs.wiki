@@ -12,7 +12,7 @@ For a good reason - Java is very stable and there's a library for _everything_ s
 
 ## Tools
 
-### [IntelliJ IDEA](https://www.jetbrains.com/idea/download/#section=windows)
+### [IntelliJ IDEA](https://www.jetbrains.com/idea/download/?section=windows)
 
 IntelliJ IDEA by JetBrains is a popular IDE (integrated development environment) for Java development.
 
