@@ -18,7 +18,7 @@ IntelliJ IDEA by JetBrains is a popular IDE (integrated development environment)
 
 **Alternatives:** Eclipse, Netbeans, VS Code etc.
 
-### [JDK 17](https://adoptium.net/temurin/releases/)
+### [JDK 17](https://adoptium.net/temurin/releases/?os=windows&arch=x64&package=jdk)
 
 JDK 17 is the current long term support Java Development Kit version.
 Adoptium (successor of AdoptOpenJDK) is a working group providing an open-source JDK distribution to the public.
