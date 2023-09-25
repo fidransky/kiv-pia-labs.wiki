@@ -79,7 +79,7 @@ Service can be run with one command, preferably using Docker Compose.
 
 If I've heard of it, it's allowed.
 
-For dynamically typed languages with optional type system, using types is mandatory. That is: Node.js with Typescript, PHP with PHP 8 type declarations etc.
+For dynamically typed languages with optional type system, using types is mandatory. That is: Node.js with Typescript, PHP with type declarations etc.
 
 Preferred stack: JDK 17, Maven, Spring Boot 3, MySQL, JavaScript
 
