@@ -1,7 +1,7 @@
 **TOTD:**
 
 - learn about IoC, DI and its practical application
-- turn our Servlet API app into a Spring (Boot) app
+- turn our core classes into a Spring Boot app
 
 ## Terms and theory
 
@@ -9,7 +9,7 @@
 
 In traditional environments, the programmer has a complete control over the flow of the program from start to end.
 
-In IoC, there is a framework or encapsulating container responsible for the flow. Even the Servlet Container introduced to you in the previous lecture is an IoC container. You might have noticed that there was no main method implemented in the application. The container was responsible for accepting requests and for calling filters and servlets.
+In IoC, there is always a framework or encapsulating container responsible for the flow. 
 
 IoC is popularly called the Hollywood principle - “Don’t call us, we’ll call you”.
 
@@ -50,7 +50,7 @@ By default, beans are created only once during application context creation and 
 
 Defining beans using class annotations is the most straightforward, yet not always viable option. You just annotate your classes with one of following annotations:
 
-- `@Component` - generic type of bean, use `@Service`, `@Repository` etc. meta-annotations instead
+- `@Component` - generic type of bean, use meta-annotations instead (`@Service`, `@Repository` etc.)
 - `@Service` - bean containing some logic
 - `@Repository` - bean providing data access
 - `@Controller` - bean providing web layer I/O
@@ -114,209 +114,43 @@ There are three ways to handle this problem:
 
 ## Practice
 
-### 1. Add some convenience features
+### 1. Add Spring Boot
 
-First, let's add some niceties to the last lab's Maven project in order to make further development easier.
+Use preconfigured [Spring Boot Initializr](https://start.spring.io/#!type=maven-project&language=java&platformVersion=3.1.4&packaging=jar&jvmVersion=17&groupId=cz.zcu.kiv&artifactId=pia-labs&name=bikesharing&description=KIV%2FPIA%20Bikesharing%20app&packageName=cz.zcu.kiv.pia-labs) to **explore Spring Boot application base**.
 
-### 1.1 Add logger
+Copy `parent` and `dependencies` sections from `pom.xml` to your root `pom.xml`.
 
-Logging everything into the standard output using `System.out.println()` is not ideal for multiple reasons:
+Copy everything else (classes, properties) to `bikesharing-rest-api` submodule.
 
-- logs cannot be easily written to multiple outputs
-- log files cannot be easily rotated
-- there are no log levels
-- ...
-
-SLF4J (Simple Logging Facade for Java) is a de-facto standard logging interface, implemented by multiple libraries (infamous Log4j, Logback, Apache Commons Logging and more).
-
-![diagram showing hierarchy of SLF4J log levels, from lowest to highest: TRACE, DEBUG, INFO, WARN, ERROR](slf4j-log-levels.png "SLF4J log levels")
-
-Add SLF4J dependencies to the `dependencies` section of your `pom.xml` file:
-
-```xml
-<!-- common SLF4J interface -->
-<dependency>
-	<groupId>org.slf4j</groupId>
-	<artifactId>slf4j-api</artifactId>
-	<version>2.0.0</version>
-</dependency>
-<!-- simple, non production-ready SLF4J implementation -->
-<dependency>
-	<groupId>org.slf4j</groupId>
-	<artifactId>slf4j-simple</artifactId>
-	<version>2.0.0</version>
-</dependency>
-```
-
-Use SLF4J logger wherever you need to log something:
+Optionally, make `BikesharingApplication` log all beans defined in the current Spring application context:
 
 ```java
-import static org.slf4j.LoggerFactory.getLogger;
+private static final Logger LOG = getLogger(BikesharingApplication.class);
 
-@WebFilter(urlPatterns = "/*", dispatcherTypes = DispatcherType.ERROR)
-public class ErrorFilter extends HttpFilter {
-	private static final Logger LOG = getLogger(ErrorFilter.class);
+// ...
 
-	@Override
-	protected void doFilter(HttpServletRequest req, HttpServletResponse res, FilterChain chain) throws IOException, ServletException {
-		// ...
-
-		LOG.error(exception.getMessage(), exception);
-
-		// ...
-	}
-```
-
-### 1.1 Add embedded Tomcat
-
-The whole round of `mvn package` and undeploy/deploy in Tomcat Manager after each change becomes repetitive quickly. We'll embed Tomcat into the app and use it to run the app from now on.
-
-Add Tomcat dependencies to the `dependencies` section of your `pom.xml` file:
-
-```xml
-<dependency>
-	<groupId>org.apache.tomcat.embed</groupId>
-	<artifactId>tomcat-embed-core</artifactId>
-	<version>9.0.67</version>
-</dependency>
-<dependency>
-	<groupId>org.apache.tomcat.embed</groupId>
-	<artifactId>tomcat-embed-jasper</artifactId>
-	<version>9.0.67</version>
-</dependency>
-```
-
-Create a `WebApp` class with a static main method which starts the embedded Tomcat:
-
-```java
-package cz.zcu.kiv.pia.labs;
-
-import org.apache.catalina.Context;
-import org.apache.catalina.WebResourceRoot;
-import org.apache.catalina.startup.Tomcat;
-import org.apache.catalina.webresources.DirResourceSet;
-import org.apache.catalina.webresources.StandardRoot;
-
-import java.io.File;
-
-public class WebApp {
-	public static void main(String[] args) throws Exception {
-		Tomcat tomcat = new Tomcat();
-		tomcat.setPort(8080); // start Tomcat on port 8080
-		tomcat.getConnector(); // create the default connector
-
-		// create "pia-labs" servlet context
-		Context context = tomcat.addWebapp("/pia-labs", new File("src/main/webapp/").getAbsolutePath());
-
-		// make Tomcat use compiled classes
-		WebResourceRoot resources = new StandardRoot(context);
-		resources.addPreResources(new DirResourceSet(resources, "/WEB-INF/classes", new File("target/classes").getAbsolutePath(), "/"));
-		context.setResources(resources);
-
-		tomcat.start();
-		tomcat.getServer().await();
-	}
-}
-```
-
-### 2. Add Spring
-
-Spring Framework is split into many independent (more or less) packages. The IoC implementation part is in `org.springframework:spring-context` package while the blocking web I/O part is in `org.springframework:spring-webmvc` package. Add both to your `pom.xml`:
-
-```xml
-<dependency>
-	<groupId>org.springframework</groupId>
-	<artifactId>spring-context</artifactId>
-	<version>5.3.22</version>
-</dependency>
-<dependency>
-	<groupId>org.springframework</groupId>
-	<artifactId>spring-webmvc</artifactId>
-	<version>5.3.22</version>
-</dependency>
-```
-
-Next, create a new `WebAppInitializer` class which creates a new Spring application context and registers Spring `DispatcherServlet`:
-
-```java
-package cz.zcu.kiv.pia.labs;
-
-import org.springframework.web.WebApplicationInitializer;
-import org.springframework.web.context.ContextLoaderListener;
-import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
-import org.springframework.web.servlet.DispatcherServlet;
-
-import javax.servlet.ServletContext;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRegistration;
-import java.nio.charset.StandardCharsets;
-
-public class WebAppInitializer implements WebApplicationInitializer {
-	@Override
-	public void onStartup(ServletContext servletContext) throws ServletException {
-		// create the 'root' Spring application context
-		AnnotationConfigWebApplicationContext rootContext = new AnnotationConfigWebApplicationContext();
-		rootContext.register(WebAppConfig.class);
-		rootContext.setServletContext(servletContext);
-
-		// manage the lifecycle of the root application context
-		servletContext.addListener(new ContextLoaderListener(rootContext));
-
-		// set default request/response encoding
-		servletContext.setRequestCharacterEncoding(StandardCharsets.UTF_8.name());
-		servletContext.setResponseCharacterEncoding(StandardCharsets.UTF_8.name());
-
-		// register and map the dispatcher servlet
-		DispatcherServlet servlet = new DispatcherServlet(rootContext);
-
-		ServletRegistration.Dynamic servletRegistration = servletContext.addServlet("dispatcher", servlet);
-		servletRegistration.addMapping("/spring/*");
-		servletRegistration.setLoadOnStartup(1);
-	}
-}
-```
-
-Finally, create a `WebAppConfig` configuration class which enables Spring MVC and tells Spring where to look for beans:
-
-```java
-package cz.zcu.kiv.pia.labs;
-
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.EnableWebMvc;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-
-@Configuration
-@EnableWebMvc
-@ComponentScan(basePackages = "cz.zcu.kiv.pia.labs")
-public class WebAppConfig implements WebMvcConfigurer {
-}
-```
-
-Optionally, make `WebAppConfig` log all beans defined in the current Spring application context:
-
-```java
-private static final Logger LOG = getLogger(WebAppConfig.class);
-
+// prints all registered beans whenever application context is refreshed - most commonly on application startup
 @EventListener
-public void onContextStarted(ContextStartedEvent cse) {
-	LOG.info("*************** APPLICATION CONTEXT STARTED ***************");
+public void onContextRefreshed(ContextRefreshedEvent event) {
+	LOG.info("*************** APPLICATION CONTEXT REFRESHED ***************");
 
-	for (String beanName : cse.getApplicationContext().getBeanDefinitionNames()) {
+	for (String beanName : event.getApplicationContext().getBeanDefinitionNames()) {
 		LOG.info(beanName);
 	}
 }
+
+// ...
 ```
 
-### 3. Reimplement the servlet as a Spring `@Controller`
+### 2. Implement HelloWorld Spring `@Controller`
 
-Create a new `HelloWorldController` class, annotate it with Spring `@Controller` and make it say hello - just like [the last lab's `HelloWorldServlet`](https://github.com/fidransky/kiv-pia-labs/wiki/Servlets#41-servlet).
+Create a new `HelloWorldController` class, annotate it with Spring `@Controller` and make it say hello.
 
 <details>
 <summary>Reveal solution</summary>
 
 ```java
-package cz.zcu.kiv.pia.labs;
+package cz.kiv.pia.bikesharing.controller;
 
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
@@ -327,8 +161,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 @Controller
 @ResponseBody
 public class HelloWorldController {
+    // create endpoint at http://localhost:8080/hello
 	@GetMapping(path = "/hello", produces = MediaType.TEXT_HTML_VALUE + "; charset=utf-8")
-	public String sayHello(@RequestParam String from) {
+	public String sayHello(@RequestParam(value = "from", required = false) String from) {
 		var builder = new StringBuilder("Hello World");
 		if (from != null) {
 			builder.append(" from ").append(from);
@@ -340,9 +175,9 @@ public class HelloWorldController {
 }
 ```
 
-Access the newly created endpoint at http://localhost:8080/pia-labs/spring/hello.
+Access the newly created endpoint at http://localhost:8080/hello.
 
-Note the differences:
+Note the key parts:
 - HTTP method set using `@GetMapping` meta-annotation
 - path set via `path` attribute
 - content type and encoding set via `produces` attribute
@@ -352,11 +187,11 @@ Note the differences:
 Also, note that the whole controller class is annotated with `@ResponseBody` annotation. Without it, controllers take method return value and pass it to _a template resolver_ to try and find a matching template to be rendered.
 </details>
 
-### 4. Make the controller return random numbers
+### 3. Make the controller return random numbers
 
-Extend the controller to return random numbers when accessing `GET /pia-labs/spring/number` endpoint.
+Extend the controller to return random numbers when accessing `GET /number` endpoint.
 
-#### 4.1 Implement `NumberService`
+#### 3.1 Implement `NumberService`
 
 Define `NumberService` interface so that the controller doesn't depend on one specific implementation - i.e. use the so-called _interface injection_.
 
@@ -364,7 +199,7 @@ Define `NumberService` interface so that the controller doesn't depend on one sp
 <summary>Reveal solution</summary>
 
 ```java
-package cz.zcu.kiv.pia.labs.number;
+package cz.kiv.pia.bikesharing.number;
 
 public interface NumberService {
 	/**
@@ -381,7 +216,7 @@ Next, implement the interface using `java.util.random.RandomGenerator` to genera
 <summary>Reveal solution</summary>
 
 ```java
-package cz.zcu.kiv.pia.labs.number;
+package cz.kiv.pia.bikesharing.number;
 
 import java.util.random.RandomGenerator;
 
@@ -403,7 +238,7 @@ public class RandomNumberService implements NumberService {
 ```
 </details>
 
-#### 4.2 Define `NumberService` bean
+#### 3.2 Define `NumberService` bean
 
 Now, defined a bean called `randomNumberService`. First, using `@Service` class-level meta-annotation:
 
@@ -420,7 +255,7 @@ public NumberService randomNumberService(RandomGenerator randomGenerator) {
 }
 ```
 
-#### 4.3 Inject the bean into the controller
+#### 3.3 Inject the bean into the controller
 
 Inject the defined `randomNumberService` bean into the controller. There are three autowiring strategies:
 
@@ -471,7 +306,7 @@ public String getRandomNumber() {
 
 Now, accessing `GET /pia-labs/spring/number` endpoint returns random numbers 🎉
 
-#### 4.5 Implement `NumberService` once again
+#### 3.5 Implement `NumberService` once again
 
 Let's create one more `NumberService` implementation: `ConstantNumberService` which returns constant number set by constructor. Then, register it as a bean called `constantNumberService`.
 
@@ -479,7 +314,7 @@ Let's create one more `NumberService` implementation: `ConstantNumberService` wh
 <summary>Reveal solution</summary>
 
 ```java
-package cz.zcu.kiv.pia.labs.number;
+package cz.kiv.pia.bikesharing.number;
 
 import org.springframework.stereotype.Service;
 
@@ -510,7 +345,7 @@ It doesn't. We have to tell Spring which one we want to use. There are multiple 
 2. make one bean primary - use the `@Primary` annotation to make Spring use that one, unless it's told otherwise
 3. use qualifier (preferred) - use the `@Qualifier` annotation with value set to bean name
 
-#### 4.6 Use `@RequestScope` to re-create bean for each request
+#### 3.6 Use `@RequestScope` to re-create bean for each request
 
 With the `ConstantNumberService` implemented, use it to play with scoped beans. We can tell Spring to recreate given bean before each request using the `@RequestScope` annotation. This way, we can force the `ConstantNumberService` implementation to actually return random numbers, just by defining the bean differently:
 
@@ -522,21 +357,11 @@ public NumberService constantNumberService(RandomGenerator randomGenerator) {
 }
 ```
 
-### 5. (optional) Substitute Spring MVC for Spring WebFlux
-
-Spring provides two separate projects for web app development:
-
-1. [Spring MVC](https://docs.spring.io/spring-framework/docs/current/reference/html/web.html#spring-web) - web apps on servlet stack (blocking I/O)
-2. [Spring WebFlux](https://docs.spring.io/spring-framework/docs/current/reference/html/web-reactive.html#spring-webflux) - web apps on reactive stack (non-blocking I/O)
-
-See the differences of using Spring WebFlux in contrast to Spring MVC (which we used throughout this lab) in [commit 9b997b5](https://github.com/fidransky/kiv-pia-labs/commit/9b997b5062a1577538723db5fb5b942ecc4536f6).
-
 ## Sources
 
 - https://www.codeproject.com/Articles/592372/Dependency-Injection-DI-vs-Inversion-of-Control-IO
 - https://www.baeldung.com/inversion-control-and-dependency-injection-in-spring
 - https://docs.spring.io/spring-framework/docs/current/reference/html/web.html#mvc-container-config
-- https://docs.spring.io/spring-framework/docs/current/reference/html/web-reactive.html#webflux-httphandler
 
 
 [^1]: https://docs.spring.io/spring-framework/docs/current/reference/html/index.html
