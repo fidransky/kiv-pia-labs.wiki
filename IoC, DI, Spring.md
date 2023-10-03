@@ -293,7 +293,7 @@ private NumberService numberService;
 
 By default, Spring falls back to using autowiring by type. As a result, autowiring works even though our `NumberService` bean is named `randomNumberService` (rather than `numberService`).
 
-#### 4.4 Add `GET /number` endpoint returning random numbers
+#### 3.4 Add `GET /number` endpoint returning random numbers
 
 Finally, add a `getRandomNumber` controller method and use the injected `randomNumberService` to return random numbers.
 
@@ -356,6 +356,19 @@ public NumberService constantNumberService(RandomGenerator randomGenerator) {
 	return new ConstantNumberService(randomGenerator.nextLong());
 }
 ```
+
+### 4. Try to deploy the app to standalone Tomcat
+
+Change `packaging` of the `bikesharing-rest-api` submodule to `war`.
+
+Optionally, set `finalName` in `build` section of `pom.xml`:
+
+```xml
+<!-- set final name of war artifact to artifactId i.e. bikesharing-rest-api.war -->
+<finalName>${project.artifactId}</finalName>
+```
+
+Run `mvn package` and deploy resulting `bikesharing-rest-api.war` file from `bikesharing-rest-api/target/` folder to [standalone Tomcat](https://github.com/fidransky/tomcat/pkgs/container/tomcat).
 
 ## Sources
 
