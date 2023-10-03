@@ -361,6 +361,15 @@ public NumberService constantNumberService(RandomGenerator randomGenerator) {
 
 Change `packaging` of the `bikesharing-rest-api` submodule to `war`.
 
+Make `BikesharingApplication` extend `SpringBootServletInitializer` and override its `configure` method:
+
+```java
+@Override
+protected SpringApplicationBuilder configure(SpringApplicationBuilder application) {
+	return application.sources(BikesharingApplication.class);
+}
+```
+
 Optionally, set `finalName` in `build` section of `pom.xml`:
 
 ```xml
@@ -375,6 +384,7 @@ Run `mvn package` and deploy resulting `bikesharing-rest-api.war` file from `bik
 - https://www.codeproject.com/Articles/592372/Dependency-Injection-DI-vs-Inversion-of-Control-IO
 - https://www.baeldung.com/inversion-control-and-dependency-injection-in-spring
 - https://docs.spring.io/spring-framework/docs/current/reference/html/web.html#mvc-container-config
+- https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/#howto.traditional-deployment.war
 
 
 [^1]: https://docs.spring.io/spring-framework/docs/current/reference/html/index.html
