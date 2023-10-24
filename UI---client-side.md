@@ -137,13 +137,13 @@ We're going to use another Maven plugin to execute two _npm_ commands:
 1. `npm install` - installs dependencies of the generated package
 2. `npm run build` - compiles the package using Typescript compiler
 
-Add `org.codehaus.mojo:exec-maven-plugin` to the `build > plugins` section, copying the executions from [Github](https://github.com/fidransky/kiv-pia-labs/blob/840a253e6978e71a1cdab6cc2e3f09250fcf6cdd/pia-labs-typescript-client/pom.xml#L60-L84):
+Add `org.codehaus.mojo:exec-maven-plugin` to the `build > plugins` section, copying the executions from [Github](https://github.com/fidransky/kiv-pia-labs/blob/master/bikesharing-rest-typescript-client/pom.xml#L60-L84):
 
 ```xml
 <plugin>
 	<groupId>org.codehaus.mojo</groupId>
 	<artifactId>exec-maven-plugin</artifactId>
-	<version>3.0.0</version>
+	<version>3.1.0</version>
 	<configuration>
 		<executable>npm</executable>
 		<workingDirectory>${project.build.directory}/generated-sources/openapi/</workingDirectory>
