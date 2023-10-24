@@ -103,13 +103,13 @@ We're going to use the previously implemented WS API to load data into our React
 
 Add yet another submodule to your _pia-labs_ Maven project called _bikesharing-rest-typescript-client_.
 
-Add OpenAPI generator plugin to the `build > plugins` section, copying the configuration from [Github](https://github.com/fidransky/kiv-pia-labs/blob/840a253e6978e71a1cdab6cc2e3f09250fcf6cdd/pia-labs-typescript-client/pom.xml#L28-L40):
+Add OpenAPI generator plugin to the `build > plugins` section, copying the configuration from [Github](https://github.com/fidransky/kiv-pia-labs/blob/master/bikesharing-rest-typescript-client/pom.xml#L34-L46):
 
 ```xml
 <plugin>
 	<groupId>org.openapitools</groupId>
 	<artifactId>openapi-generator-maven-plugin</artifactId>
-	<version>6.2.0</version>
+	<version>7.0.1</version>
 	<configuration>
 		<!-- copy the configuration from GitHub -->
 	</configuration>
