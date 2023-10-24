@@ -1,11 +1,39 @@
 **TOTD:**
 
+- touch on differences between server-side and client-side rendered user interfaces (UIs)
 - learn about component-based UIs
-- implement basic client-side rendered UI for our chat rooms app
+- implement basic client-side rendered UI for our bikesharing app
 
 ## Terms and theory
 
-> Even with client-side rendering, a small HTML skeleton is still provided by the server. However, most of the rendering is actually done by JavaScript. As a result, the browser has to download, parse and execute the JavaScript just to compose the HTML. Only then, the browser can finally render the UI.
+All user interfaces on the web are running on the same programming languages triplet:
+
+1. HTML
+2. CSS
+3. JavaScript
+
+However, not all UIs are composed together (rendered) the same way.
+
+### Server-side vs. client-side rendering
+
+Historically, websites used to be mostly rendered on the server-side. With the recent increase of JavaScript capabilities and browser incompatibilities fading away, client-side rendering became a feasible option. How exactly are these two approaches different?
+
+#### Server-side rendering
+
+Using server-side rendering approach means that all HTML is composed together on the server and only then sent over the wire to the browser. All the browser has to do is to actually render the provided HTML, without any heavy-lifting. As you may have guessed, it results in several benefits:
+
+- performance - browser doesn't have to bother with HTML composition using loads of JavaScript so it works great even on low-end mobile devices
+- speed - rendering HTML right away is always faster running JavaScript to compose the HTML and then rendering it
+- SEO - search engines and other web crawlers don't need to run any JavaScript to fetch page contents
+
+Admittedly, there are some downsides as well:
+
+- interactivity - page navigation as well as forms submission means running the whole roundtrip to server and back
+- data transmission - even though individual UI screens share some common parts (header, navigation, ...), these parts are transmitted again and again with each navigation
+
+#### Client-side rendering
+
+Even with client-side rendering, a small HTML skeleton is still provided by the server. However, most of the rendering is actually done by JavaScript. As a result, the browser has to download, parse and execute the JavaScript just to compose the HTML. Only then, the browser can finally render the UI. Ups and downs of this approach are opposite to the server-side rendering.
 
 Since there's only one HTML page downloaded from the server, client-side rendered apps are also called SPAs (single-page applications).
 
@@ -14,7 +42,19 @@ Clearly, when JavaScript is not available, **nothing else** but the small HTML s
 - JavaScript failed to download
 - JavaScript hasn't finished downloading yet, resulting in _a flash of blank screen_
 - some rogue browser extension broke application JavaScript
-- ...
+- &hellip;
+
+Client-side rendering can be implemented using two appoaches:
+
+1. manual DOM manipulation
+2. state-based UI (Angular, Vue.js, React, &hellip;)
+
+#### What to use
+
+- For websites and apps consisting of only a few screens, go with server-side rendering.
+- For complex and massively interactive web apps, go with client-side rendering.
+
+In practice, a combination of both approaches is often used.
 
 ### AJAX and Fetch API
 
@@ -30,7 +70,7 @@ In server-side rendered apps, browser does all the heavy lifting for us. In clie
 
 ## Practice
 
-In today's lab, we're going to create yet another simple UI for our chat rooms app using client-side rendering. To do that, we're going to use [Create React App](https://github.com/facebook/create-react-app#creating-an-app) to build a plain React app in Typescript.
+In today's lab, we're going to create yet another simple UI for our bikesharing app using client-side rendering. To do that, we're going to use [Create React App](https://github.com/facebook/create-react-app#creating-an-app) to build a plain React app in Typescript.
 
 ### 1. Create React app
 
@@ -61,7 +101,7 @@ We're going to use the previously implemented WS API to load data into our React
 
 #### 2.1 Generate REST API client
 
-Add yet another submodule to your _pia-labs_ Maven project called _pia-labs-typescript-client_.
+Add yet another submodule to your _pia-labs_ Maven project called _bikesharing-rest-typescript-client_.
 
 Add OpenAPI generator plugin to the `build > plugins` section, copying the configuration from [Github](https://github.com/fidransky/kiv-pia-labs/blob/840a253e6978e71a1cdab6cc2e3f09250fcf6cdd/pia-labs-typescript-client/pom.xml#L28-L40):
 
@@ -84,13 +124,13 @@ Add OpenAPI generator plugin to the `build > plugins` section, copying the confi
 </plugin>
 ```
 
-Run `mvn compile` in _pia-labs-typescript-client_ submodule to execute the plugin.
+Run `mvn compile` in _bikesharing-rest-typescript-client_ submodule to execute the plugin.
 
-Then, open `target/generated-sources/openapi/src/` folder in _pia-labs-typescript-client_ submodule to see what it generated.
+Then, open `target/generated-sources/openapi/src/` folder to see what it generated.
 
 #### 2.2 Build the generated client
 
-The plugin generates source code as a Node.js package written in Typescript. We're going to add the package as a dependency of our _pia-labs-react-ui_ React app. However, before doing so, we must compile the generated code from Typescript to JavaScript.
+The plugin generates source code as a Node.js package written in Typescript. We're going to add the package as a dependency of our _bikesharing-react-ui_ React app. However, before doing so, we must compile the generated code from Typescript to JavaScript.
 
 We're going to use another Maven plugin to execute two _npm_ commands:
 
@@ -119,39 +159,39 @@ Add `org.codehaus.mojo:exec-maven-plugin` to the `build > plugins` section, copy
 Finally, add the generated and compiled REST API client as a dependency of your React app:
 
 ```sh
-npm install ..\pia-labs-typescript-client\target\generated-sources\openapi\
+npm install ..\bikesharing-rest-typescript-client\target\generated-sources\openapi\
 ```
 
-Now, you can create an instance of the generated `RoomsApi` class and use it to load some data from the REST API:
+Now, you can create an instance of the generated `StandsApi` class and use it to load some data from the REST API:
 
 ```javascript
-import { Configuration, RoomsApi } from "pia-labs-typescript-client";
+import { Configuration, RoomsApi } from 'bikesharing-rest-typescript-client';
 
 // ...
 
-const basePath = 'http://localhost:8080/pia-labs/spring';
+const basePath = 'http://localhost:8080';
 const configuration = new Configuration({ basePath });
-const roomsApi = new RoomsApi(configuration);
+const standsApi = new StandsApi(configuration);
 
-roomsApi.listRooms({ name: 'default' })
-	.then((rooms) => console.log(rooms));
+standsApi.retrieveStands()
+	.then((stands) => console.log(stands));
 ```
 
 ### 3. Configure CORS
 
 CORS (_Cross Origin Resource Sharing_) is a browser feature preventing client-side apps running on a different domain (therefore cross-origin) from accessing server resources. By default, browsers block our client-side app running at `localhost:3000` from accessing data using WS API running at `localhost:8080`.
 
-Configure the Spring app to allow CORS for WS API from `localhost:3000` origin by extending the `WebAppConfig` configuration class:
+Configure the Spring app to allow CORS for WS API from `localhost:3000` origin by extending the `BeanConfiguration` configuration class:
 
 ```java
-@Override
-public void addCorsMappings(CorsRegistry registry) {
-	registry.addMapping("/v1/**")
-			.allowedOrigins("http://localhost:3000");
-
-	registry.addMapping("/graphql")
-			.allowedOrigins("http://localhost:3000")
-			.allowedMethods(HttpMethod.POST.name());
+@Bean
+public WebMvcConfigurer corsConfigurer() {
+	return new WebMvcConfigurer() {
+		@Override
+		public void addCorsMappings(@NonNull CorsRegistry registry) {
+			registry.addMapping("/**").allowedOrigins("http://localhost:3000");
+		}
+	};
 }
 ```
 
@@ -168,8 +208,8 @@ npm install react-router-dom
 Create a new React function component called `Router` in `Router.tsx` file:
 
 ```ts
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import App from "./App";
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import App from './App';
 
 const router = createBrowserRouter([
 	{
@@ -199,7 +239,7 @@ root.render(
 
 Now, when accessing http://localhost:3000, React Router checks the URL first and matches it to correct route - in our case, the URL path is `/` (root) and so `App` element is rendered.
 
-### 5. Implement base layout and use it for _index_ page listing available chat rooms
+### 5. Implement base layout and use it for _index_ page listing available bike stands
 
 **base layout:**
 
@@ -284,12 +324,12 @@ return <>
 
 In server-side apps, it's not advised to call repositories directly from controllers in the sake of layer separation. Instead, we created a service layer and domain objects sitting and used it to transfer data from controllers to repositories and back.
 
-Same principle applies to client-side apps too. We shouldn't call methods of the generated `RoomsApi` class directly from components but rather:
+Same principle applies to client-side apps too. We shouldn't call methods of the generated `StandsApi` class directly from components but rather:
 
 1. define domain objects as Typescript types in `types.ts` file (see [commit d805c9c](https://github.com/fidransky/kiv-pia-labs/commit/d805c9c71a1daf7002b1d42feb48e1f479e72d51))
-2. create a service layer calling `RoomsApi` methods and mapping value objects (_VOs_) to domain objects in `RoomService.ts` file (see [commit b062195](https://github.com/fidransky/kiv-pia-labs/commit/b0621958659342590cf9f3bbaf864dd97cb82be0))
+2. create a service layer calling `StandsApi` methods and mapping value objects (_VOs_) to domain objects in `StandService.ts` file
 
-Then, we use the newly created `RoomService` in our `Index` function component (see [commit b58f5e3](https://github.com/fidransky/kiv-pia-labs/commit/b58f5e31699a320845bf31a7e47f127c33c87f01)).
+Then, we use the newly created `StandService` in our `Index` function component.
 
 ### 7. Generate GraphQL client (optional)
 
@@ -307,7 +347,7 @@ Create GraphQL codegen's configuration in `codegen.ts` file:
 import type { CodegenConfig } from '@graphql-codegen/cli'
 
 const config: CodegenConfig = {
-	schema: '../pia-labs-web/src/main/resources/graphql/api.graphqls',
+	schema: '../bikesharing-graphql-api/src/main/resources/graphql/schema.graphqls',
 	generates: {
 		'./src/generated-types.ts': {
 			plugins: ['typescript'],
@@ -323,19 +363,13 @@ Use GraphQL codegen to generate Typescript types to `generated-types.ts` file:
 graphql-codegen
 ```
 
-Implement `GraphQLClient` and `GraphQLMappers` (see [commit 5c0561e](https://github.com/fidransky/kiv-pia-labs/commit/5c0561e8faf50b76a53660c7fdb46e46c21144c4)).
+Implement `GraphQLClient` and `GraphQLMappers`.
 
-Use `GraphQLClient` in `RoomService` to load chat rooms list using GraphQL API instead of REST API (see [commit cc4348f](https://github.com/fidransky/kiv-pia-labs/commit/cc4348fe9e4ab92da489df0b9a3a35935e372a06)).
-
-### 8. Implement _create room_ page allowing users to create a new chat room
-
-(see example result [here](https://github.com/fidransky/kiv-pia-labs/commit/468c08062c17e7051e279e0aaa34176b8cce422f))
-
-### 9. Implement _view room_ page showing sent messages and allowing users to send a new message
-
-(see example result [here](https://github.com/fidransky/kiv-pia-labs/commit/f8a29902b9209f1f15c2128c1e11df2a9e60b6e5))
+Use `GraphQLClient` in `StandService` to load bike stands using GraphQL API instead of REST API.
 
 ## Sources
 
 - https://gomakethings.com/spas-were-a-mistake/
 - https://reactjs.org/docs/getting-started.html
+- https://leafletjs.com/examples/quick-start/
+- https://react-leaflet.js.org/docs/start-installation/

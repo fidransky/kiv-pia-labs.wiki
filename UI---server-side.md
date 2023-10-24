@@ -1,46 +1,11 @@
 **TOTD:**
 
-- touch on differences between server-side and client-side rendered user interfaces (UIs)
 - learn how rendering works in Spring
-- implement basic server-side rendered UI for our chat rooms app
+- implement basic server-side rendered UI for our bikesharing app
 
 ## Terms and theory
 
-All user interfaces on the web are running on the same programming languages triplet:
-
-1. HTML
-2. CSS
-3. JavaScript
-
-However, not all UIs are composed together (rendered) the same way.
-
-### Server-side vs. client-side rendering
-
-Historically, websites used to be mostly rendered on the server-side. With the recent increase of JavaScript capabilities and browser incompatibilities fading away, client-side rendering became a feasible option. How exactly are these two approaches different?
-
-#### Server-side rendering
-
-Using server-side rendering approach means that all HTML is composed together on the server and only then sent over the wire to the browser. All the browser has to do is to actually render the provided HTML, without any heavy-lifting. As you may have guessed, it results in several benefits:
-
-- performance - browser doesn't have to bother with HTML composition using loads of JavaScript so it works great even on low-end mobile devices
-- speed - rendering HTML right away is always faster running JavaScript to compose the HTML and then rendering it
-- SEO - search engines and other web crawlers don't need to run any JavaScript to fetch page contents
-
-Admittedly, there are some downsides as well:
-
-- interactivity - page navigation as well as forms submission means running the whole roundtrip to server and back
-- data transmission - even though individual UI screens share some common parts (header, navigation, ...), these parts are transmitted again and again with each navigation
-
-#### Client-side rendering
-
-Even with client-side rendering, a small HTML skeleton is still provided by the server. However, most of the rendering is actually done by JavaScript. As a result, the browser has to download, parse and execute the JavaScript just to compose the HTML. Only then, the browser can finally render the UI. Ups and downs of this approach are inverted to the server-side rendering.
-
-#### What to use
-
-- For websites and apps consisting of only a few screens, go with server-side rendering.
-- For complex and massively interactive web apps, go with client-side rendering.
-
-In practice, a combination of both approaches is often used.
+In order to create server-side UI which doesn't end up as the infamous _spaghetti code_, every server-side framework uses several techniques to make UI authoring easier and better maintainable.
 
 ### Templates
 
@@ -66,7 +31,7 @@ ${an expression} // variable expressions
 
 ## Practice
 
-In this lab, we're going to create a simple UI for our chat rooms app using server-side rendering. To do that, we're going to configure our Spring app to use [Thymeleaf](https://www.thymeleaf.org/doc/tutorials/3.0/usingthymeleaf.html) as the template engine.
+In this lab, we're going to create a simple UI for our bikesharing app using server-side rendering. To do that, we're going to configure our Spring app to use [Thymeleaf](https://www.thymeleaf.org/doc/tutorials/3.0/usingthymeleaf.html) as the template engine.
 
 ### 1. Configure Thymeleaf
 
