@@ -165,7 +165,7 @@ npm install ..\bikesharing-rest-typescript-client\target\generated-sources\opena
 Now, you can create an instance of the generated `StandsApi` class and use it to load some data from the REST API:
 
 ```javascript
-import { Configuration, RoomsApi } from 'bikesharing-rest-typescript-client';
+import { Configuration, StandsApi } from 'bikesharing-rest-typescript-client';
 
 // ...
 
@@ -241,6 +241,9 @@ Now, when accessing http://localhost:3000, React Router checks the URL first and
 
 ### 5. Implement base layout and use it for _index_ page listing available bike stands
 
+> [!WARNING]  
+> This step is **not fully updated** for the 2023/2024 course.
+
 **base layout:**
 
 Copy the base layout implemented with Bootstrap from the server-side app created in the last lab to `index.html` and `App.tsx` files so that:
@@ -250,74 +253,62 @@ Copy the base layout implemented with Bootstrap from the server-side app created
 
 Optionally, split the common header from `App.tsx` to a standalone `Header` function component and use it in `App`.
 
-**chat rooms listing:**
+**bike stands listing:**
 
-Next, create a new `Index` function component in `Index.tsx` file:
+Next, create a new `Home` function component in `Home.tsx` file:
 
 ```ts
 type Props = {
+	zoomLevel?: number,
 }
 
-export default function Index(props: Props) {
-	// TODO: render a list of chat rooms
+export default function Home({ zoomLevel = 13 }: Props) {
+	// TODO: render a list of bike stands
 	return 'implement me';
 }
 ```
 
-With the `Index` component created, add another route to the `Router` component as a child of the previously created _root_ route:
+With the `Home` component created, add another route to the `Router` component as a child of the previously created _root_ route:
 
 ```ts
 {
 	path: '/',
-	element: <App/>,
+	element: <Layout/>,
 	children: [
 		{
 			index: true,
-			element: <Index/>,
+			element: <Home zoomLevel={10}/>,
 		},
 	],
 },
 ```
 
-Back to `Index` component: use `useEffect` React hook to load a list of chat rooms on component mount, optionally filtered by `q` query parameter:
+Back to `Home` component:
+1. Use `useEffect` React hook to load a list of bike stands on component mount
+2. Store the loaded bike stands list to the component state defined using `useState` React hook
 
 ```ts
-const [ searchParams ] = useSearchParams();
-
-useEffect(() => {
-	const query: string | undefined = searchParams.get('q') ?? undefined;
-
-	roomsApi.listRooms({ name: query })
-		.then((rooms) => console.log(rooms));
-
-}, [ searchParams ])
-```
-
-Store the loaded chat rooms list to the component state defined using `useState` React hook:
-
-```ts
-const [ rooms, setRooms ] = useState<RoomVO[]>([]);
+const [ stands, setStands ] = React.useState<StandDTO[]>([]);
 
 // ...
-
-roomsApi.listRooms({ name: query })
-	.then((rooms) => setRooms(rooms));
+standsApi.retrieveStands()
+	.then((stands) => {
+			setStands(stands);
+	});
 ```
 
-Finally, render the chat rooms list stored in the component state as a basic listing:
+Finally, render the bike stands list stored in the component state in a list:
 
 ```ts
-return <>
-	{rooms.map((room) => {
+return <ul>
+	{stands.map((stands) => {
 		return (
-			<div key={room.id} className="d-flex flex-row align-items-center py-3 border-bottom">
-				<strong>{room.name}</strong>
-				<span className="ms-2 badge bg-secondary">N/A</span>
-				<Link to={'/room/' + room.id} className="ms-auto btn btn-outline-primary">Join</Link>
-			</div>
+			<li key={stand.id}>
+				{stand.name}
+			</li>
 		);
 	})}
-</>;
+</ul>;
 ```
 
 ### 6. Split WS API calls into a service
@@ -326,10 +317,10 @@ In server-side apps, it's not advised to call repositories directly from control
 
 Same principle applies to client-side apps too. We shouldn't call methods of the generated `StandsApi` class directly from components but rather:
 
-1. define domain objects as Typescript types in `types.ts` file (see [commit d805c9c](https://github.com/fidransky/kiv-pia-labs/commit/d805c9c71a1daf7002b1d42feb48e1f479e72d51))
+1. define domain objects as Typescript types in `types.ts` file
 2. create a service layer calling `StandsApi` methods and mapping value objects (_VOs_) to domain objects in `StandService.ts` file
 
-Then, we use the newly created `StandService` in our `Index` function component.
+Then, we use the newly created `StandService` in our `Home` function component.
 
 ### 7. Generate GraphQL client (optional)
 
@@ -365,7 +356,7 @@ graphql-codegen
 
 Implement `GraphQLClient` and `GraphQLMappers`.
 
-Use `GraphQLClient` in `StandService` to load bike stands using GraphQL API instead of REST API.
+Use `GraphQLClient` in `StandService` to load bike stands using GraphQL API instead of REST API. No changes in other parts of the app are needed thanks to proper code layer separation.
 
 ## Sources
 
