@@ -11,7 +11,7 @@ Each topic has its own wiki page.
 5. [WS API - GraphQL](https://github.com/fidransky/kiv-pia-labs/wiki/WS-API---GraphQL) (17.10.)
 6. [UI - client-side](https://github.com/fidransky/kiv-pia-labs/wiki/UI-%E2%80%90-client-side) (24.10.)
 7. [UI - server-side](https://github.com/fidransky/kiv-pia-labs/wiki/UI-%E2%80%90-server-side) (31.10.)
-8. Messaging (7.11.)
+8. [Messaging](https://github.com/fidransky/kiv-pia-labs/wiki/Messaging) (7.11.)
 9. Security (14.11.)
 10. Database access (21.11.)
 11. Database access (28.11.)

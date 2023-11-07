@@ -33,19 +33,19 @@ While this technique surely helps to reduce code coupling, it doesn't scale. Sin
 
 ### 1. Publish an event when a new message is sent
 
-Create a new `MessageSentEvent` class as a wrapper of a new `Message` sent to a `Room`.
+Create a new `BikeLocationUpdatedEvent` class as a wrapper of a new `Location` set to a `Bike`.
 
-Use DI to autowire `ApplicationEventPublisher` to `RoomService`.
+Use DI to autowire `ApplicationEventPublisher` to `BikeService`.
 
-Extend the `RoomService.sendMessageToRoom` method to use `ApplicationEventPublisher` to publish the `MessageSentEvent` when a message is successfully sent.
+Extend the `BikeService.updateBikeLocation` method to use `ApplicationEventPublisher` to publish the `BikeLocationUpdatedEvent` when a message is successfully sent.
 
 ### 2. Listen for the event
 
-Create a new `@Service` class with a single method accepting `MessageSentEvent` as its only parameter. The name of the class and the method is not important.
+Create a new `@Service` class with a single method accepting `BikeLocationUpdatedEvent` as its only parameter. The name of the class and the method is not important.
 
-Make the method log message's text.
+Make the method log location's coordinates.
 
-Make the method listen for `MessageSentEvent` application events using `@EventListener` annotation.
+Make the method listen for `BikeLocationUpdatedEvent` application events using `@EventListener` annotation.
 
 ### 3. Forward the sent message to message broker
 
@@ -67,13 +67,7 @@ Go to http://localhost:8161 and explore the broker management UI.
 
 #### 3.2 Configure JMS
 
-Add `org.springframework:spring-jms` and `org.apache.activemq:activemq-pool` dependencies to _pia-labs-core_ submodule.
-
-Create a new `@Configuration` class and annotate it with `@EnableJms` annotation to enable Spring JMS.
-
-Define a new `ActiveMQConnectionFactory` bean using `localhost:61616` (JMS) as broker URL.
-
-Define a new `PooledConnectionFactory` bean, serving as a JMS connection pool.
+Add `org.springframework.boot:spring-boot-starter-activemq` dependency to _bikesharing-rest-api_ module.
 
 Define a new `JmsTemplate` bean using JMS connection factory, setting it to use pub-sub (topic) messaging strategy.
 
@@ -81,13 +75,11 @@ Define a new `JmsTemplate` bean using JMS connection factory, setting it to use 
 
 Extend your class with `@EventListener` method to autowire `JmsTemplate` bean.
 
-Use `JmsTemplate.convertAndSend` method to forward the sent message to the message broker with destination set to `kiv.pia.chat.room.{roomId}` (replace the `roomId` with actual value).
+Use `JmsTemplate.convertAndSend` method to forward the sent message to the message broker with destination set to `kiv.pia.bikesharing.bike.{bikeId}` (replace the `bikeId` with actual value).
 
 Now, `JmsTemplate` fails to send the message because it cannot be serialized. To fix it, let's serialize the message to JSON first.
 
 #### 3.4 Configure `MessageConverter`
-
-Move `ObjectMapper` bean definition from _pia-labs-web_ submodule to _pia-labs-core_.
 
 Define a new `MessageConverter` bean, using its `MappingJackson2MessageConverter` implementation backed by `ObjectMapper`.
 
@@ -103,11 +95,12 @@ Go to http://localhost:8161/admin/topics.jsp and check that some topics were cre
 
 ### 4. Consume messages and pass them to streaming WS API
 
+> [!WARNING]  
+> This step is **not updated** for the 2023/2024 course.
+
 #### 4.1 Add WebSocket support for GraphQL WS API
 
-Add `org.springframework:spring-websocket` and `org.apache.tomcat.embed:tomcat-embed-websocket` dependencies to _pia-labs-web_ submodule.
-
-Extend `GraphQLConfig` class (create [during lab 05](https://github.com/fidransky/kiv-pia-labs/wiki/WS-API---GraphQL#4-configure-spring-for-graphql)) to support subscriptions using WebSocket (see [commit c064d36](https://github.com/fidransky/kiv-pia-labs/commit/c064d36934ba9bbe78e057c652c817519970e5ef)).
+Add `org.springframework.boot:spring-boot-starter-websocket` dependency to _bikesharing-graphql-api_ module.
 
 #### 4.2 Extend core to support message streaming
 
