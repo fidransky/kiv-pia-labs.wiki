@@ -16,4 +16,5 @@ Each topic has its own wiki page.
 10. [Database access](https://github.com/fidransky/kiv-pia-labs/wiki/Database-access) (21.11.)
 11. [Security](https://github.com/fidransky/kiv-pia-labs/wiki/Security) (28.11.)
 12. [Web app testing](https://github.com/fidransky/kiv-pia-labs/wiki/Testing) (5.12.)
-13. Semester project evaluation (12.12.)
+13. skipped (12.12.)
+14. Semester project evaluation (19.12.)
