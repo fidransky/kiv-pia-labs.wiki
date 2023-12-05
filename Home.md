@@ -14,6 +14,6 @@ Each topic has its own wiki page.
 8. [Messaging](https://github.com/fidransky/kiv-pia-labs/wiki/Messaging) (7.11.)
 9. [Database access](https://github.com/fidransky/kiv-pia-labs/wiki/Database-access) (14.11.)
 10. [Database access](https://github.com/fidransky/kiv-pia-labs/wiki/Database-access) (21.11.)
-11. Security (28.11.)
-12. Web app testing (5.12.)
+11. [Security](https://github.com/fidransky/kiv-pia-labs/wiki/Security) (28.11.)
+12. [Web app testing](https://github.com/fidransky/kiv-pia-labs/wiki/Testing) (5.12.)
 13. Semester project evaluation (12.12.)
