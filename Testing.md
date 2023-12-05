@@ -1,7 +1,7 @@
 **TOTD:**
 
 - learn about test pyramid and different test types
-- implement unit, integration and UI tests of chat rooms app
+- implement unit, integration and e2e tests of our bikesharing app
 
 ## Terms and theory
 
@@ -65,29 +65,27 @@ Following e2e testing tools are commonly used (not only in Java):
 
 ### 1. Configure environment
 
-Add maven-surefire-plugin and maven-failsafe-plugin to _pia-labs-core_ and _pia-labs-dao-jdbc_ submodules. Learn about their differences [here](https://www.baeldung.com/maven-surefire-vs-failsafe).
+Add maven-surefire-plugin and maven-failsafe-plugin to _bikesharing-core_ and _bikesharing-repository-jdbctemplate_ submodules. Learn about their differences [here](https://www.baeldung.com/maven-surefire-vs-failsafe).
 
 ### 2. Implement core unit tests
 
 Use JUnit Jupiter and Mockito to implement unit tests of core services.
 
-Add `org.junit.jupiter:junit-jupiter:5.9.1` dependency to _pia-labs-core_ submodule and use JUnit to implement simple unit tests of all _NumberService_ implementations.
-
-Add `org.mockito:mockito-core:4.9.0` and [`org.mockito:mockito-junit-jupiter:4.9.0`](https://www.baeldung.com/mockito-junit-5-extension) dependencies to _core_ and implement unit tests of _RoomService_ using Mockito to mock and inject _RoomRepository_.
+Add `org.junit.jupiter:junit-jupiter`, `org.mockito:mockito-core` and [`org.mockito:mockito-junit-jupiter`](https://www.baeldung.com/mockito-junit-5-extension) dependencies to _core_ and implement unit tests of _StandService_ using Mockito to mock and inject _StandRepository_.
 
 ### 3. Implement JDBC integration tests
 
 Use Spring TestContext Framework and Testcontainers to implement integration tests of JDBC implementation of repository interfaces.
 
-Add `org.springframework:spring-test:5.3.22` dependency together with [Testcontainers dependencies](https://www.testcontainers.org/test_framework_integration/junit_5/) to _pia-labs-dao-jdbc_ submodule.
+Add `org.springframework:spring-test` dependency together with [Testcontainers dependencies](https://www.testcontainers.org/test_framework_integration/junit_5/) to _bikesharing-repository-jdbctemplate_ submodule.
 
-Use Testcontainers to start MySQL container in Docker prior to running integration tests of _JdbcRoomRepository_ implementation.
+Use Testcontainers to start MySQL container in Docker prior to running integration tests of _JdbcTemplateStandRepository_ implementation.
 
 ### 4. Implement web end-to-end tests
 
 Use Playwright to implement e2e tests of the web user interface.
 
-In the `src/test/resources/` folder of the _pia-labs-web_ submodule, initialize Playwright test environment:
+In the `src/test/resources/` folder of the _bikesharing-ui__ submodule, initialize Playwright test environment:
 
 ```sh
 npm init playwright@latest
@@ -96,7 +94,7 @@ npm init playwright@latest
 Then, start the app and run the following command to start Playwright Codegen:
 
 ```sh
-npx playwright codegen localhost:8080/pia-labs/spring
+npx playwright codegen localhost:8080
 ```
 
 Copy the generated Playwright code to initialized `tests/example.spec.ts` file, edit it to actual do some [assertions](https://playwright.dev/docs/test-assertions) and execute the tests:
