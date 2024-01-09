@@ -98,3 +98,7 @@ Preferred stack: JDK 17, Maven, Spring Boot 3, MySQL, JavaScript
 ## Evaluation
 
 50 points maximum, subtracting points for any violation of requirements.
+
+## Submission
+
+Submit your semester projects to Courseware, due date is 12.1.2024.
