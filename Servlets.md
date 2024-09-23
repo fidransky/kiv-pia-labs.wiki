@@ -17,7 +17,7 @@ When you deploy a Web Application to a Servlet Container, a Context is created f
 
 ### Servlet
 
-Servlet is a basic functional unit. It can serve any HTTP method. The basic java interface is `javax.servlet.Servlet` where every request is served using the `service()` method. For your convenience, you may use the `javax.servlet.http.HttpServlet` abstract class, which defines separate methods to handle each HTTP method. These methods are `doGet()`, `doPost()`… You get the idea.
+Servlet is a basic functional unit. It can serve any HTTP method. The basic java interface is `jakarta.servlet.Servlet` where every request is served using the `service()` method. For your convenience, you may use the `jakarta.servlet.http.HttpServlet` abstract class, which defines separate methods to handle each HTTP method. These methods are `doGet()`, `doPost()`… You get the idea.
 
 ### Filter & Filter chain
 
@@ -29,13 +29,13 @@ Essentially, filters in Java work the same way and serve the same purpose as mid
 
 There are many life cycles defined within the Servlet API and for each there is a Listener interface you need to implement to be notified about the events.
 
-* `javax.servlet.ServletRequestListener` - allows you to be notified about the request's creation and destruction,
-* `javax.servlet.ServletContextListener` - the same for the context - meaning you will be notified when your application is started and stopped,
-* `javax.servlet.http.HttpSessionListener`, `javax.servlet.http.HttpSessionAttributeListener` and many other can be used.
+* `jakarta.servlet.ServletRequestListener` - allows you to be notified about the request's creation and destruction,
+* `jakarta.servlet.ServletContextListener` - the same for the context - meaning you will be notified when your application is started and stopped,
+* `jakarta.servlet.http.HttpSessionListener`, `jakarta.servlet.http.HttpSessionAttributeListener` and many other can be used.
 
 ### Dispatcher
 
-Dispatcher is the process inside the Servlet Container responsible for calling the right filters and servlets whenever a request is made. It uses filter and servlet mappings (see below) to do it automatically, but you can also use it programatically. It is important to understand the difference between `REQUEST`, `FORWARD`, `INCLUDE` and other types of mapping. All types are described in the `javax.servlet.DispatcherType` enum.
+Dispatcher is the process inside the Servlet Container responsible for calling the right filters and servlets whenever a request is made. It uses filter and servlet mappings (see below) to do it automatically, but you can also use it programatically. It is important to understand the difference between `REQUEST`, `FORWARD`, `INCLUDE` and other types of mapping. All types are described in the `jakarta.servlet.DispatcherType` enum.
 
 `REQUEST` is being used when the initial request is being processed, other types are there to process "calls" within the context of your application. Inside your servlet you may for example ask the dispatcher to `FORWARD` the request to some other URI.
 
@@ -99,7 +99,7 @@ In Intellij IDEA, go to _File > New > New project…_ to create a new project:
 
 - **Language:** Java
 - **Build system:** Maven
-- **JDK:** 17
+- **JDK:** 21
 
 In _Advanced Settings_:
 
@@ -108,15 +108,15 @@ In _Advanced Settings_:
 
 ### 2. Add Servlet API dependency
 
-Adding the `javax.servlet:javax.servlet-api` dependency allows our project to use Servlet API classes and to be deployed to a Servlet Container.
+Adding the `jakarta.servlet:jakarta.servlet-api` dependency allows our project to use Servlet API classes and to be deployed to a Servlet Container.
 
 Add the dependency to the `dependencies` section of your `pom.xml` file:
 
 ```xml
 <dependency>
-	<groupId>javax.servlet</groupId>
-	<artifactId>javax.servlet-api</artifactId>
-	<version>4.0.1</version>
+	<groupId>jakarta.servlet</groupId>
+	<artifactId>jakarta.servlet-api</artifactId>
+	<version>6.0.0</version>
 	<scope>provided</scope>
 </dependency>
 ```
@@ -135,7 +135,7 @@ Maven uses `org.apache.maven.plugins:maven-war-plugin` plugin to actually do the
 <plugin>
 	<groupId>org.apache.maven.plugins</groupId>
 	<artifactId>maven-war-plugin</artifactId>
-	<version>3.3.2</version>
+	<version>3.4.0</version>
 </plugin>
 ```
 
@@ -188,15 +188,15 @@ Build and deploy the app again, then refresh the page to see that _It works!_ �
 
 #### 4.1 Servlet
 
-Create a `HelloWorldServlet` class in `cz.zcu.kiv.pia.labs` package of your project, extending `javax.servlet.http.HttpServlet` and annotated with `javax.servlet.annotation.WebServlet` annotation with `urlPatterns` attribute set to `/hello`:
+Create a `HelloWorldServlet` class in `cz.zcu.kiv.pia.labs` package of your project, extending `jakarta.servlet.http.HttpServlet` and annotated with `jakarta.servlet.annotation.WebServlet` annotation with `urlPatterns` attribute set to `/hello`:
 
 ```java
 package cz.zcu.kiv.pia.labs;
 
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 
@@ -230,26 +230,20 @@ if (from != null) {
 builder.append("!");
 ```
 
-[Try passing](http://localhost:8080/pia-labs/hello?from=%C5%BElu%C5%A5ou%C4%8Dk%C3%BD+k%C5%AF%C5%88) _žluťoučký kůň_ as the value of the _from_ parameter. The output is misformatted because Servlet API uses ISO-8859-1 encoding by default. Change the response encoding to UTF-8:
-
-```java
-res.setCharacterEncoding(StandardCharsets.UTF_8.name());
-```
-
 See other Servlet examples here: http://localhost:8080/examples/servlets/
 
 #### 4.2 Filter
 
-Create a `HelloWorldFilter` class in `cz.zcu.kiv.pia.labs` package of your project, extending `javax.servlet.http.HttpFilter` and annotated with `javax.servlet.annotation.WebFilter` annotation with `urlPatterns` attribute set to `/*`:
+Create a `HelloWorldFilter` class in `cz.zcu.kiv.pia.labs` package of your project, extending `jakarta.servlet.http.HttpFilter` and annotated with `jakarta.servlet.annotation.WebFilter` annotation with `urlPatterns` attribute set to `/*`:
 
 ```java
 package cz.zcu.kiv.pia.labs;
 
-import javax.servlet.*;
-import javax.servlet.annotation.WebFilter;
-import javax.servlet.http.HttpFilter;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.*;
+import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.HttpFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 @WebFilter(urlPatterns = "/*")
@@ -260,15 +254,6 @@ public class HelloWorldFilter extends HttpFilter {
 	}
 }
 ```
-
-Extend the filter to set encoding for all requests/responses instead of repeating it in every servlet:
-
-```java
-req.setCharacterEncoding(StandardCharsets.UTF_8.name());
-res.setCharacterEncoding(StandardCharsets.UTF_8.name());
-```
-
-**Note:** you need to set encodings _before_ calling `super.doFilter(...)` for it to take effect.
 
 Filters can also be used for error handling. Change the `HelloWorldServlet` to throw an exception when `from` parameter is missing:
 
@@ -289,12 +274,12 @@ Now, whenever an exception is thrown, Tomcat renders `/error` page instead of it
 ```java
 package cz.zcu.kiv.pia.labs;
 
-import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 
@@ -318,14 +303,14 @@ Finally, create a new `ErrorFilter` logging full exception stack trace to standa
 ```java
 package cz.zcu.kiv.pia.labs;
 
-import javax.servlet.DispatcherType;
-import javax.servlet.FilterChain;
-import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletException;
-import javax.servlet.annotation.WebFilter;
-import javax.servlet.http.HttpFilter;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.HttpFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 @WebFilter(urlPatterns = "/*", dispatcherTypes = DispatcherType.ERROR)
@@ -342,14 +327,14 @@ public class ErrorFilter extends HttpFilter {
 
 #### 4.3 Listener
 
-Create a `HelloWorldListener` class in `cz.zcu.kiv.pia.labs` package of your project, implementing `javax.servlet.ServletContextListener` interface and annotated with `javax.servlet.annotation.WebListener` annotation:
+Create a `HelloWorldListener` class in `cz.zcu.kiv.pia.labs` package of your project, implementing `jakarta.servlet.ServletContextListener` interface and annotated with `jakarta.servlet.annotation.WebListener` annotation:
 
 ```java
 package cz.zcu.kiv.pia.labs;
 
-import javax.servlet.ServletContextEvent;
-import javax.servlet.ServletContextListener;
-import javax.servlet.annotation.WebListener;
+import jakarta.servlet.ServletContextEvent;
+import jakarta.servlet.ServletContextListener;
+import jakarta.servlet.annotation.WebListener;
 
 @WebListener
 public class HelloWorldListener implements ServletContextListener {
@@ -358,13 +343,6 @@ public class HelloWorldListener implements ServletContextListener {
 		// do nothing
 	}
 }
-```
-
-Extend the listener to set request/response encoding on context initialization instead of doing it it `HelloWorldFilter`:
-
-```java
-sce.getServletContext().setRequestCharacterEncoding(StandardCharsets.UTF_8.name());
-sce.getServletContext().setResponseCharacterEncoding(StandardCharsets.UTF_8.name());
 ```
 
 Make the listener implement `ServletRequestListener` interface and implement its methods to measure and log requests processing time:
@@ -398,7 +376,7 @@ public void requestDestroyed(ServletRequestEvent sre) {
 
 We have learned about low-level Servlet API and implemented a simple app which does some request/response operations, handles errors and measures request processing time. We have also touched on differences between blocking (Servlet) and non-blocking (Reactive) stack.
 
-**Note:** Throughout this lab, we have worked with Java Servlet API. Due to recent Java licensing changes, the same is now called Jakarta Servlet API. This change includes moving all classes and interfaces from `javax.servlet.*` package to `jakarta.servlet.*` package. Apache Tomcat started to use Jakarta Servlet API in version 10 so all apps deployed to it must be migrated to Jakarta Servlet API first.
+**Note:** Throughout this lab, we have worked with Jakarta Servlet API. Until recent Java licensing changes, the same used to be called Java Servlet API. This change included moving all classes and interfaces from `javax.servlet.*` package to `jakarta.servlet.*` package. Apache Tomcat started to use Jakarta Servlet API in version 10 so all apps deployed to it had to be migrated to Jakarta Servlet API first.
 
 ## Sources
 
