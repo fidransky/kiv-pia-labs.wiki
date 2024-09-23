@@ -1,58 +1,83 @@
-We'll implement a small web app serving needs of a bikesharing platform and its users.
+We'll implement a small web app for damage reporting to an insurance company.
 
-## Entities
 
-**Bike:**
-- id: uuid
-- location: coordinates (longitude and latitude)
-- lastServiceTimestamp: datetime
-- standId: uuid; nullable
+## Business Analysis
 
-**Stand:**
-- id: uuid
-- name: alphanumeric string
-- location: coordinates (longitude and latitude)
+### Actors
+
+1. insurance company investigator
+2. insured (bicycle)
+3. impaired (motorbike)
+
+### Use cases
+
+- insured reports the damage
+- investigator requests relevant documents
+- insured uploads relevant documents
+- impaired uploads relevant documents
+- investigator approves uploaded documents
+- investigator approves/rejects reported damage
+- insured/impaired communicates with the investigator via chat/email
+
+
+## Technical Analysis
+
+### Entities
 
 **User:**
 - id: uuid
 - name: alphanumeric string
 - emailAddress: alphanumeric string; unique
-- role: REGULAR, SERVICEMAN
+- role: INSURED, IMPAIRED, INVESTIGATOR
 
-**Ride:**
+**Damage:**
 - id: uuid
-- userId: uuid
-- bikeId: uuid
-- startStandId: uuid
-- startTimestamp: datetime
-- endStandId: uuid; nullable
-- endTimestamp: datetime; nullable
+- insured: uuid
+- impaired: uuid
+- timestamp: datetime
+- location: coordinates (longitude and latitude)
+- description: string
+- state: STARTED, PROCESSING, APPROVED, REJECTED, CLOSED
 
+**Document:**
+- id: uuid
+- damage: uuid
+- timestamp: datetime
+- description: alphanumeric string
+- state: REQUESTED, UPLOADED
+- data: blob
 
-## Data Hierarchy
+### Data Hierarchy
 
-- User -> Bike (M:N): _Users_ ride many _Bikes_ in time. This relation is stored as a _Ride_.
-- Bike -> Stand (1:N): _Bike_ is at zero or one stand at a time but there may be many _Bikes_ at one _Stand_.
+- User -> Damage (1:N): Same _User_ may report many damages in time. Same _User_ may act as both impaired and insured in many reported damages.
+- Damage -> Document (1:N): There is usually many _Documents_ uploaded to a single _Damage_.
 
+### Authorization
 
-## Use Cases
-
-Each role can do everything the previous ones can.
+Each user role is authorized to do a different set of tasks.
 
 **Anonymous:**
-- register
 - log in
-- watch current location of bikes not due for service at a map
-- see location of all stands at a map
+- check damage state by unique ID
 
-**Regular:**
-- ride bike
-- complete ongoing ride if within 50 metres from selected stand
-- review past rides, sorted by startTimestamp in descending order
+**Insured:**
+- view a list of reported damage
+- report new damage
+- check damage state
+- upload requested documents to existing damage
+- communicate with the damage investigator
 
-**Service man:**
-- see which bikes are due for service, sorted by lastServiceTimestamp in ascending order
-- mark bike serviced
+**Impaired:**
+- check damage state
+- upload requested documents to existing damage
+- communicate with the damage investigator
+
+**Investigator:**
+- see a list of unresolved reported damage
+- request documents for reported damage investigation
+- approve uploaded documents
+- approve/reject reported damage
+- communicate with insured/impaired
 
 
 ## Features
@@ -61,9 +86,7 @@ Service provides web UI (server-side or client-side, we'll discuss both during t
 
 Service provides API (REST or GraphQL, we'll discuss both during the labs) described by API documentation.
 
-Service enables _Bike_ location updates via WebSockets.
-
-Service enables _Bike_ location subscriptions via WebSockets or Server-Sent Events (SSE).
+Service enables _User_ communication via WebSockets.
 
 Web UI is translated to English and one more language, it allows switching languages easily.
 
@@ -81,7 +104,7 @@ If I've heard of it, it's allowed.
 
 For dynamically typed languages with optional type system, using types is mandatory. That is: Node.js with Typescript, PHP with type declarations etc.
 
-Preferred stack: JDK 17, Maven, Spring Boot 3, MySQL, JavaScript
+Preferred stack: JDK 21, Maven, Spring Boot 3, MySQL, JavaScript
 
 
 ## Implementation Requirements
@@ -91,7 +114,7 @@ Preferred stack: JDK 17, Maven, Spring Boot 3, MySQL, JavaScript
 - Reasonably long methods (typically 50-100 lines, exceptions allowed)
 - Well-commented methods/functions, data models, attributes
 - Logs written where appropriate and structured (log levels, common format)
-- Bike ride management module covered with automated tests (unit, integration)
+- Damage management module covered with automated tests (unit, integration)
 - Configurations must be read from property files, environment variables etc.
 
 
@@ -99,6 +122,7 @@ Preferred stack: JDK 17, Maven, Spring Boot 3, MySQL, JavaScript
 
 50 points maximum, subtracting points for any violation of requirements.
 
+
 ## Submission
 
-Submit your semester projects to Courseware, due date is 12.1.2024.
+Submit your semester projects to Courseware, due date is January 2025 (to be specified).
