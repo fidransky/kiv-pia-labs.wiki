@@ -1,7 +1,7 @@
 **TOTD:**
 
 - learn about IoC, DI and its practical application
-- turn our core classes into a Spring Boot app
+- turn our plain Java app into a Spring Boot app
 
 ## Terms and theory
 
@@ -116,16 +116,14 @@ There are three ways to handle this problem:
 
 ### 1. Add Spring Boot
 
-Use preconfigured [Spring Boot Initializr](https://start.spring.io/#!type=maven-project&language=java&platformVersion=3.1.4&packaging=jar&jvmVersion=17&groupId=cz.zcu.kiv&artifactId=pia-labs&name=bikesharing&description=KIV%2FPIA%20Bikesharing%20app&packageName=cz.zcu.kiv.pia-labs) to **explore Spring Boot application base**.
+Use preconfigured [Spring Boot Initializr](https://start.spring.io/#!type=maven-project&language=java&platformVersion=3.3.4&packaging=jar&jvmVersion=21&groupId=cz.zcu.kiv.pia&artifactId=pia-labs&name=KIV%2FPIA%20semester%20project&description=KIV%2FPIA%20semester%20project&packageName=cz.zcu.kiv.pia.labs&dependencies=) to **explore Spring Boot application base**.
 
-Copy `parent` and `dependencies` sections from `pom.xml` to your root `pom.xml`.
+Merge generated `pom.xml` with the existing `pom.xml`. Copy everything else (classes, properties) to corresponding paths in your project.
 
-Copy everything else (classes, properties) to `bikesharing-rest-api` submodule.
-
-Optionally, make `BikesharingApplication` log all beans defined in the current Spring application context:
+Optionally, make `Application` log all beans defined in the current Spring application context:
 
 ```java
-private static final Logger LOG = getLogger(BikesharingApplication.class);
+private static final Logger LOG = getLogger(Application.class);
 
 // ...
 
@@ -150,7 +148,7 @@ Create a new `HelloWorldController` class, annotate it with Spring `@Controller`
 <summary>Reveal solution</summary>
 
 ```java
-package cz.kiv.pia.bikesharing.controller;
+package cz.zcu.kiv.pia.labs.controller;
 
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
@@ -199,7 +197,7 @@ Define `NumberService` interface so that the controller doesn't depend on one sp
 <summary>Reveal solution</summary>
 
 ```java
-package cz.kiv.pia.bikesharing.number;
+package cz.zcu.kiv.pia.labs.number;
 
 public interface NumberService {
 	/**
@@ -216,7 +214,7 @@ Next, implement the interface using `java.util.random.RandomGenerator` to genera
 <summary>Reveal solution</summary>
 
 ```java
-package cz.kiv.pia.bikesharing.number;
+package cz.zcu.kiv.pia.labs.number;
 
 import java.util.random.RandomGenerator;
 
@@ -314,7 +312,7 @@ Let's create one more `NumberService` implementation: `ConstantNumberService` wh
 <summary>Reveal solution</summary>
 
 ```java
-package cz.kiv.pia.bikesharing.number;
+package cz.zcu.kiv.pia.labs.number;
 
 import org.springframework.stereotype.Service;
 
@@ -357,27 +355,20 @@ public NumberService constantNumberService(RandomGenerator randomGenerator) {
 }
 ```
 
-### 4. Try to deploy the app to standalone Tomcat
+### 4. Try to deploy the app to standalone Tomcat (optional)
 
-Change `packaging` of the `bikesharing-rest-api` submodule to `war`.
+Change `packaging` of the Maven module to `war`.
 
-Make `BikesharingApplication` extend `SpringBootServletInitializer` and override its `configure` method:
+Make `Application` extend `SpringBootServletInitializer` and override its `configure` method:
 
 ```java
 @Override
 protected SpringApplicationBuilder configure(SpringApplicationBuilder application) {
-	return application.sources(BikesharingApplication.class);
+	return application.sources(Application.class);
 }
 ```
 
-Optionally, set `finalName` in `build` section of `pom.xml`:
-
-```xml
-<!-- set final name of war artifact to artifactId i.e. bikesharing-rest-api.war -->
-<finalName>${project.artifactId}</finalName>
-```
-
-Run `mvn package` and deploy resulting `bikesharing-rest-api.war` file from `bikesharing-rest-api/target/` folder to [standalone Tomcat](https://github.com/fidransky/tomcat/pkgs/container/tomcat).
+Run `mvn package` and deploy resulting `pia-labs.war` file from `target/` folder to [standalone Tomcat](https://github.com/fidransky/tomcat/pkgs/container/tomcat).
 
 ## Sources
 
