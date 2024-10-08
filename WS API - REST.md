@@ -60,7 +60,7 @@ We are covering [OpenAPI](https://swagger.io/specification/) (evolved from Swagg
 - [Swagger Editor](https://editor.swagger.io/) - Online OpenAPI specs editor with syntax highlighting and linting. Not necessarily useful since OpenAPI specs are just a simple YAML file, easily editable in any text editor.
 - [Redoc](https://github.com/Redocly/redoc) - Amazing API documentation generator.
 - [Prism](https://github.com/stoplightio/prism) - Mock server and contract testing tool.
-- [Postman](https://www.postman.com/) - Desktop app for using WS APIs with a possibility to import OpenAPI specs.
+- [Postman](https://www.postman.com/) - Desktop app for using WS APIs with a possibility to import OpenAPI specs. Alternatives: [Bruno](https://www.usebruno.com/), [Insomnia](https://insomnia.rest/)
 
 ## Practice
 
@@ -68,53 +68,55 @@ We are covering [OpenAPI](https://swagger.io/specification/) (evolved from Swagg
 
 Use online [Swagger Editor](https://editor.swagger.io/) (or any text editor of your choice) to create OpenAPI specs of your app's REST API. To start, read description of [Semester Project](https://github.com/fidransky/kiv-pia-labs/wiki/Semester-project) to decide which model objects, API endpoints etc. are needed. Check [OpenAPI Specification](https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md) to learn how to create OpenAPI specs.
 
-Create a new `src/main/resources/api.yaml` OpenAPI specs file in _bikesharing-rest-api_ submodule.
+Create a new `src/main/resources/api.yaml` OpenAPI specs file.
 
 Document your existing endpoints in the OpenAPI specs file. In my case, I have implemented the following endpoints in `HelloWorldController`:
 
-- `GET /hello?from={from}` where `from` is a query parameter
-- `GET /service-interval` returning configured bike service interval
+- `GET /hello?from={from}` where `from` is a query parameter, returning HTML markup
+- `GET /number` returning random number as plain text
 
 ### 2. Configure OpenAPI generator Maven plugin
 
 OpenAPI generator provides an extensively configurable Maven plugin which can be used to generate both server- and client-side source code baseline. It comes with many different generators, one of which is [_spring server generator_](https://openapi-generator.tech/docs/generators/spring/).
 
-Add OpenAPI annotations to the `dependencies` section of your `pom.xml` file in the _bikesharing-rest-api_ submodule:
+Add OpenAPI annotations to the `dependencies` section of your `pom.xml` file:
 
 ```xml
 <dependency>
 	<groupId>io.swagger.core.v3</groupId>
 	<artifactId>swagger-annotations-jakarta</artifactId>
-	<version>2.2.16</version>
+	<version>2.2.23</version>
 </dependency>
 ```
 
-Add Jakarta Validation API annotations to the `dependencies` section of your `pom.xml` file in the _bikesharing-rest-api_ submodule:
+Add Jakarta Validation API annotations to the `dependencies` section of your `pom.xml` file:
 
 ```xml
 <dependency>
 	<groupId>jakarta.validation</groupId>
 	<artifactId>jakarta.validation-api</artifactId>
+	<!-- NOTE: we don't have to define version here, Spring Boot defines the compatible version for us
 	<version>3.0.2</version>
+	-->
 </dependency>
 ```
 
-Next, add OpenAPI generator plugin to the `build > plugins` section, copying the configuration from [Github](https://github.com/fidransky/kiv-pia-labs/blob/master/bikesharing-rest-api/pom.xml#L61-L75):
+Next, add OpenAPI generator plugin to the `build > plugins` section, copying the configuration from [Github](https://github.com/fidransky/kiv-pia-labs/blob/master/pom.xml#L71-L83):
 
 ```xml
 <plugin>
 	<groupId>org.openapitools</groupId>
 	<artifactId>openapi-generator-maven-plugin</artifactId>
-	<version>7.0.1</version>
-	<configuration>
-		<!-- copy the configuration from GitHub -->
-	</configuration>
+	<version>7.8.0</version>
 	<executions>
 		<execution>
 			<phase>generate-sources</phase>
 			<goals>
 				<goal>generate</goal>
 			</goals>
+			<configuration>
+				<!-- copy the configuration from GitHub -->
+			</configuration>
 		</execution>
 	</executions>
 </plugin>
@@ -122,92 +124,92 @@ Next, add OpenAPI generator plugin to the `build > plugins` section, copying the
 
 ### 3. Generate the baseline code
 
-With the OpenAPI generator Maven plugin configured, let's use it to generate some source code. The plugin is configured to execute in `generate-sources` phase of Maven lifecycle. Run `mvn compile` in _bikesharing-rest-api_ module to execute it.
+With the OpenAPI generator Maven plugin configured, let's use it to generate some source code. The plugin is configured to execute in `generate-sources` phase of Maven lifecycle. Run `mvn compile` to execute it.
 
-Then, open `target/generated-sources/openapi/src/main/java/` folder in _bikesharing-rest-api_ submodule to see what it generated.
+Then, open `target/generated-sources/openapi/src/main/java/` folder to see what it generated.
 
-Finally, mark the `target/generated-sources/openapi/src/main/java/` folder as _Generated Sources Root_ (in IntelliJ IDEA, right click and select _Mark Directory as_).
+Finally, mark the `target/generated-sources/openapi/src/main/java/` folder as _Generated Sources Root_ (in IntelliJ IDEA, right click on the folder and select _Mark Directory as_).
 
 ### 4. Implement the generated interfaces
 
 The plugin is configured to only generate interfaces (note the `interfaceOnly` setting), leaving their implementation up to the developer (i.e. you).
 
-Implement the following interfaces as Spring `@RestController`s using core services (never directly repositories!) from `cz.kiv.pia.bikesharing.service` package.
+Implement the following interfaces as Spring `@RestController`s using core services (never directly repositories!) from `cz.zcu.kiv.pia.labs.service` package.
 
-#### 4.1 Implement `StandsApi` interface
+#### 4.1 Implement `DamagesApi` interface
 
-Add a new `StandController` class implementing `StandsApi` interface, annotated with `@RestController` in `cz.kiv.pia.bikesharing.controller` package of the _bikesharing-rest-api_ submodule:
+Add a new `DamageController` class implementing `DamagesApi` interface, annotated with `@RestController` in `cz.zcu.kiv.pia.labs.controller` package:
 
 ```java
-package cz.kiv.pia.bikesharing.controller;
+package cz.zcu.kiv.pia.labs.controller;
 
-import cz.kiv.pia.bikesharing.controller.StandsApi;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
-public class StandController implements StandsApi {
+@RestController
+public class DamageController implements DamagesApi {
 }
 ```
 
 Use IDE to bootstrap methods of the interface - for example, by pressing _Alt+Shift+Enter_.
 
-As an example, let's implement the `listStands` endpoint now. Use dependency injection to autowire `StandService` to the controller. Then, call `StandService#getAll` method to retrieve bike stands:
+As an example, let's implement the `retrieveDamage` endpoint now. Use dependency injection to autowire `DamageService` to the controller. Then, call `DamageService#retrieveReportedDamage` method to retrieve damage reports:
 
 ```java
-var result = standService.getAll();
+var result = damageService.retrieveReportedDamage();
 
 return ResponseEntity.ok(result);
 ```
 
-As expected, this doesn't work: the `StandService#getAll` method returns a collection of `cz.kiv.pia.bikesharing.domain.Stand` while we need to return the generated model class. We need to map `Stand` to `StandVO`.
+As expected, this doesn't work: the `DamageService#retrieveReportedDamage` method returns a collection of `cz.zcu.kiv.pia.labs.domain.Damage` while we need to return the generated model class. We need to map `Damage` to `DamageDTO`.
 
 There's many ways how to map one object to another: libraries such as Dozer or MapStruct serve exactly this purpose. Here, to keep things simple, we're going to use Spring's built-in `ConversionService`.
 
-To map custom objects, Spring's `ConversionService` uses converters. Implement one such converter mapping `Stand` to `StandVO`:
+To map custom objects, Spring's `ConversionService` uses converters. Implement one such converter mapping `Damage` to `DamageDTO`:
 
 ```java
-package cz.kiv.pia.bikesharing.converter.rest;
+package cz.zcu.kiv.pia.labs.converter.rest;
 
-import cz.kiv.pia.bikesharing.domain.Stand;
-import cz.kiv.pia.bikesharing.model.StandVO;
+import cz.zcu.kiv.pia.labs.domain.Damage;
+import cz.zcu.kiv.pia.labs.model.DamageDTO;
 import org.springframework.core.convert.converter.Converter;
 
-public class StandToStandVOConverter implements Converter<Stand, StandVO> {
+public class DamageConverter implements Converter<Damage, DamageDTO> {
 	@Override
-	public StandVO convert(Stand source) {
-		return new StandVO()
+	public DamageDTO convert(Damage source) {
+		return new DamageDTO()
 				.id(source.getId())
-				.name(source.getName());
+				.description(source.getDescription())
+				// other mappings here
+				;
 	}
 }
 ```
 
-Next, configure `ConversionService` to use the newly created converter (implemented using Spring WebFlux, implement `WebMvcConfigurer` if you're using Spring MVC):
+Next, configure `ConversionService` to use the newly created converter (implemented using Spring MVC, implement `WebFluxConfigurer` if you're using Spring WebFlux):
 
 ```java
-package cz.kiv.pia.bikesharing.converter.converter;
+package cz.zcu.kiv.pia.labs.converter.converter;
 
-import cz.kiv.pia.bikesharing.converter.rest.StandToStandVOConverter;
+import cz.zcu.kiv.pia.labs.converter.rest.DamageConverter;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.format.FormatterRegistry;
-import org.springframework.web.reactive.config.WebFluxConfigurer;
+import org.springframework.web.reactive.config.WebMvcConfigurer;
 
 @Configuration
-public class RestConverterConfig implements WebFluxConfigurer {
+public class RestConverterConfiguration implements WebMvcConfigurer {
 	@Override
 	public void addFormatters(FormatterRegistry registry) {
-		registry.addConverter(new StandToStandVOConverter());
+		registry.addConverter(new DamageConverter());
 	}
 }
 ```
 
-Finally, autowire `ConversionService` to the controller and use it to map the collection of `Stand`s to `StandVO`s:
+Finally, autowire `ConversionService` to the controller and use it to map the collection of `Damage`s to `DamageDTO`s:
 
 ```java
-var result = standService.getAll()
-		.map(stand -> conversionService.convert(stand, StandVO.class))
-		.collectList()
-		.block();
+var result = damageService.retrieveReportedDamage().stream()
+		.map(damage -> conversionService.convert(damage, DamageDTO.class))
+		.toList();
 
 return ResponseEntity.ok(result);
 ```
