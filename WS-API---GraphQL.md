@@ -44,34 +44,17 @@ As with REST, there's [many tools](https://graphql.org/code/) to make GraphQL AP
 
 In today's lab, we're going to design and implement the same WS API we did in the previous lab focused on REST APIs - this time as GraphQL API.
 
-Once again, the API needs to support all [use cases and features](https://github.com/fidransky/kiv-pia-labs/wiki/Semester-project#use-cases) of our simple bikesharing web app:
+Once again, the API needs to support [use cases and features of the semester project web app](https://github.com/fidransky/kiv-pia-labs/wiki/Semester-project#use-cases).
 
-- bike ride management - start ride, complete ride, view ride history, view stands
-- real-time bike location tracking (lab 8)
-- user registration (lab 9)
-- permanent storage in relational database (lab 10 and 11)
+### 1. Create GraphQL schema
 
-### 1. Create new Maven module
+Use text editor of your choice to create GraphQL schema as `src/main/resources/graphql/api.graphqls` file. To start, read description of [Semester Project](https://github.com/fidransky/kiv-pia-labs/wiki/Semester-project) to decide which types, query, mutations etc. are needed. Check [GraphQL documentation](https://graphql.org/learn/) to learn how to create GraphQL schema.
 
-Create a new Maven submodule called _bikesharing-graphql-api_ and configure it similarly to the existing _bikesharing-rest-api_ module:
-
-* add `cz.zcu.kiv:bikesharing-core` dependency
-* add `org.springframework.boot:spring-boot-starter-web` dependency
-* add `org.springframework.boot:spring-boot-maven-plugin` plugin
-* (optional) configure `packaging` and build `finalName`
-* create `application.properties` file in `src/main/resources/` folder and define `bike.service.interval` property
-* copy `BikesharingApplication` to `cz.kiv.pia.bikesharing` package
-* copy `BeanConfiguration` to `cz.kiv.pia.bikesharing` package
-
-### 2. Create GraphQL schema
-
-Use text editor of your choice to create GraphQL schema as `src/main/resources/graphql/api.graphqls` file in _bikesharing-graphql-api_ module. To start, read description of [Semester Project](https://github.com/fidransky/kiv-pia-labs/wiki/Semester-project) to decide which types, query, mutations etc. are needed. Check [GraphQL documentation](https://graphql.org/learn/) to learn how to create GraphQL schema.
-
-### 3. Add Spring for GraphQL
+### 2. Add Spring for GraphQL
 
 Spring Boot provides first-class support for building GraphQL APIs. We're going to use [_Spring for GraphQL_ starter](https://docs.spring.io/spring-boot/docs/current/reference/html/web.html#web.graphql) here, backed by [_GraphQL Java_ library](https://www.graphql-java.com/).
 
-Add _Spring for GraphQL_ starter to the `dependencies` section of your `pom.xml` file in the _bikesharing-graphql-api_ module:
+Add _Spring for GraphQL_ starter to the `dependencies` section of your `pom.xml` file:
 
 ```xml
 <dependency>
@@ -82,17 +65,17 @@ Add _Spring for GraphQL_ starter to the `dependencies` section of your `pom.xml`
 
 Enable GraphiQL console by setting `spring.graphql.graphiql.enabled` property to `true` in `application.properties` file.
 
-### 4. Configure GraphQL Java Generator Maven plugin
+### 3. Configure GraphQL Java Generator Maven plugin
 
 _GraphQL Java Generator_ project provides a Maven plugin generating code based on _GraphQL Java_ library. The plugin may be used to generate full server or client code but we're only going to use it to generate POJOs.
 
-Next, add _GraphQL Java_ common runtime dependency - a shared library used in generated code for both server and client. Add `dependency` to the _bikesharing-graphql-api_ module:
+Next, add _GraphQL Java_ common runtime dependency - a shared library used in generated code for both server and client:
 
 ```xml
 <dependency>
 	<groupId>com.graphql-java-generator</groupId>
 	<artifactId>graphql-java-common-runtime</artifactId>
-	<version>2.3.1</version>
+	<version>2.8</version>
 </dependency>
 ```
 
@@ -102,10 +85,10 @@ Finally, configure the Maven plugin to the `build > plugins` section:
 <plugin>
 	<groupId>com.graphql-java-generator</groupId>
 	<artifactId>graphql-maven-plugin</artifactId>
-	<version>2.3.1</version>
+	<version>2.8</version>
 	<configuration>
 		<mode>server</mode>
-		<packageName>cz.kiv.pia.bikesharing.graphql</packageName>
+		<packageName>cz.zcu.kiv.pia.labs.graphql</packageName>
 		<schemaFileFolder>${project.basedir}/src/main/resources/graphql</schemaFileFolder>
 	</configuration>
 	<executions>
@@ -121,7 +104,7 @@ Finally, configure the Maven plugin to the `build > plugins` section:
 
 ### 5. Configure custom scalars
 
-By default, GraphQL Java doesn't understand our custom `DateTime` scalar. Add `graphql-java-extended-scalars` dependency to the _bikesharing-graphql-api_ module:
+By default, GraphQL Java doesn't understand our custom `DateTime` scalar. Add `graphql-java-extended-scalars` dependency:
 
 ```xml
 <dependency>
@@ -143,7 +126,7 @@ Next, configure the Maven plugin to use the dependency. Add `customScalars` to t
 </customScalars>
 ```
 
-Finally, make _Spring for GraphQL_ aware of the `DateTime` scalar by defining a new bean in `BeanConfiguration`:
+Finally, make _Spring for GraphQL_ aware of the `DateTime` scalar by defining a new bean in `GraphQLConfiguration`:
 
 ```java
 @Bean
@@ -156,18 +139,18 @@ Now, our custom `DateTime` scalar is mapped to Java `java.time.OffsetDateTime` o
 
 ### 6. Generate POJOs
 
-With the plugin configured, let's run it to generate some POJOs (*plain old Java objects*). The plugin is configured to execute in `generate-sources` phase of Maven lifecycle. Run `mvn compile` in _bikesharing-graphql-api_ module to execute it.
+With the plugin configured, let's run it to generate some POJOs (*plain old Java objects*). The plugin is configured to execute in `generate-sources` phase of Maven lifecycle. Run `mvn compile` to execute it.
 
-Then, open `target/generated-sources/graphql-maven-plugin/` folder in _bikesharing-graphql-api_ module to see what it generated.
+Then, open `target/generated-sources/graphql-maven-plugin/` folder to see what it generated.
 
 ### 7. Implement the operations
 
 We used the plugin to only generate POJOs, leaving the implementation of GraphQL operations to us completely.
 
-To start with the implementation, create a new `GraphQLController` class annotated with `@Controller` in `cz.kiv.pia.bikesharing.controller` package of the _bikesharing-graphql-api_ module:
+To start with the implementation, create a new `GraphQLController` class annotated with `@Controller` in `cz.zcu.kiv.pia.labs.controller` package:
 
 ```java
-package cz.kiv.pia.bikesharing.controller;
+package cz.zcu.kiv.pia.labs.controller;
 
 import org.springframework.stereotype.Controller;
 
@@ -184,33 +167,34 @@ With Spring for GraphQL, GraphQL operations are implemented as controller method
 
 Operation names need to match their respective name in the schema (but they can be also set using the `name` property on the annotation). Operation attributes are mapped to method parameters annotated with `@Argument`. Just like with operations, attribute names must match the name in the schema (but again, can be set using the `name` property).
 
-#### 7.1 Implement `retrieveStands` query
+#### 7.1 Implement `retrieveDamage` query
 
-As an example, let's implement the `retrieveStands` query now. Add a new `retrieveStands` method to the `GraphQLController` class and annotate the method with `@QueryMapping`:
+As an example, let's implement the `retrieveDamage` query now. Add a new `retrieveDamage` method to the `GraphQLController` class and annotate the method with `@QueryMapping`:
 
 ```java
 @QueryMapping
-public List<StandDTO> retrieveStands() {
+public List<DamageDTO> retrieveDamage() {
 	throw new UnsupportedOperationException();
 }
 ```
 
-Next, implement the method body. Use dependency injection to autowire `StandService` to the controller. Then, call `StandService#getAll` method to retrieve all bike stands:
+Next, implement the method body. Use dependency injection to autowire `DamageService` to the controller. Then, call `DamageService#retrieveReportedDamage` method to retrieve all reported damage:
 
 ```java
-return standService.getAll();
+return damageService.retrieveReportedDamage();
 ```
 
 As expected, this doesn't work: the service method returns a collection of domain objects while we need to return the generated GraphQL POJO. Map the domain objects to DTOs using any method you fancy (such as Spring `ConversionService` or [MapStruct](https://mapstruct.org/)):
 
 ```java
-return standService.getAll()
-		.map(stand -> conversionService.convert(stand, StandDTO.class));
+return damageService.retrieveReportedDamage().stream()
+		.map(damage -> conversionService.convert(damage, DamageDTO.class))
+		.toList();
 ```
 
 #### 7.2. Tackle the (grand)children loading problem
 
-Additionally, we might want to extend the query so that it would be able to return all bikes at each stand as well. That's a common requirement: you query GraphQL API resources together with their children, grandchildren etc. However, it is not always the case - sometimes, fetching only the resource without all the (grand)children is sufficient and therefore, it doesn't make sense to load all the (grand)children at all times (so-called overfetching). With relational databases, you need to be especially careful here: You don't want to run into N+1 queries problem but you don't want to overfetch either.
+Additionally, we might want to extend the query so that it would be able to return users related to each reported damage as well. That's a common requirement: you query GraphQL API resources together with their children, grandchildren etc. However, it is not always the case - sometimes, fetching only the resource without all the (grand)children is sufficient and therefore, it doesn't make sense to load all the (grand)children at all times (so-called overfetching). With relational databases, you need to be especially careful here: You don't want to run into N+1 queries problem but you don't want to overfetch either.
 
 Using _Spring for GraphQL_, methods annotated with `@BatchMapping` (note its `typeName` and `value` properties) are only called when the (grand)children are actually queried so they can be used to load all (grand)children at once and only when they are actually needed.
 
