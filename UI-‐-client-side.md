@@ -2,7 +2,7 @@
 
 - touch on differences between server-side and client-side rendered user interfaces (UIs)
 - learn about component-based UIs
-- implement basic client-side rendered UI for our bikesharing app
+- implement the base of a client-side rendered UI for the semester project app
 
 ## Terms and theory
 
@@ -41,7 +41,7 @@ Clearly, when JavaScript is not available, **nothing else** but the small HTML s
 
 - JavaScript failed to download
 - JavaScript hasn't finished downloading yet, resulting in _a flash of blank screen_
-- some rogue browser extension broke application JavaScript
+- browser extension went awry and broke application JavaScript
 - &hellip;
 
 Client-side rendering can be implemented using two appoaches:
@@ -70,24 +70,28 @@ In server-side rendered apps, browser does all the heavy lifting for us. In clie
 
 ## Practice
 
-In today's lab, we're going to create yet another simple UI for our bikesharing app using client-side rendering. To do that, we're going to use [Create React App](https://github.com/facebook/create-react-app#creating-an-app) to build a plain React app in Typescript.
+In today's lab, we're going to create a simple UI for the app using client-side rendering. To do that, we're going to use [Vite](https://vite.dev/guide/#scaffolding-your-first-vite-project) to build a plain React app in Typescript.
+
+> [!WARNING]  
+> This section is **not fully updated** for the 2024/2025 course.
 
 ### 1. Create React app
 
-Use [Create React App](https://github.com/facebook/create-react-app#creating-an-app) Node.js tool to generate a React app skeleton. Execute the following command in the root folder of your _pia-labs_ project:
+Use [Vite](https://vite.dev/guide/#scaffolding-your-first-vite-project) to generate a React app skeleton. Execute the following command in the root directory of your _pia-labs_ project:
 
 ```sh
-npx create-react-app pia-labs-react-ui --template typescript
+npm create vite@latest pia-labs-react-ui -- --template react-ts
 ```
 
-Then, as instructed, go to the generated folder and start the React app:
+Then, as instructed, go to the generated directory, install dependencies and start the React app:
 
 ```sh
 cd pia-labs-react-ui
-npm start
+npm install
+npm run dev
 ```
 
-Open http://localhost:3000 in your browser to see what Create React App generated for you.
+Open http://localhost:5173 in your browser to see what Vite generated for you.
 
 Finally, try to create a production build of your app and see what gets created in the `build/` folder:
 
@@ -101,15 +105,15 @@ We're going to use the previously implemented WS API to load data into our React
 
 #### 2.1 Generate REST API client
 
-Add yet another submodule to your _pia-labs_ Maven project called _bikesharing-rest-typescript-client_.
+Add yet another submodule to your _pia-labs_ Maven project called _pia-labs-typescript-client_.
 
-Add OpenAPI generator plugin to the `build > plugins` section, copying the configuration from [Github](https://github.com/fidransky/kiv-pia-labs/blob/master/bikesharing-rest-typescript-client/pom.xml#L34-L46):
+Add OpenAPI generator plugin to the `build > plugins` section, copying the configuration from [Github](https://github.com/fidransky/kiv-pia-labs/blob/2022-2023/lab12/pia-labs-typescript-client/pom.xml#L28-L40):
 
 ```xml
 <plugin>
 	<groupId>org.openapitools</groupId>
 	<artifactId>openapi-generator-maven-plugin</artifactId>
-	<version>7.0.1</version>
+	<version>7.8.0</version>
 	<configuration>
 		<!-- copy the configuration from GitHub -->
 	</configuration>
@@ -124,26 +128,26 @@ Add OpenAPI generator plugin to the `build > plugins` section, copying the confi
 </plugin>
 ```
 
-Run `mvn compile` in _bikesharing-rest-typescript-client_ submodule to execute the plugin.
+Run `mvn compile` in _pia-labs-typescript-client_ submodule to execute the plugin.
 
-Then, open `target/generated-sources/openapi/src/` folder to see what it generated.
+Then, open `target/generated-sources/openapi/src/` directory to see what it generated.
 
 #### 2.2 Build the generated client
 
-The plugin generates source code as a Node.js package written in Typescript. We're going to add the package as a dependency of our _bikesharing-react-ui_ React app. However, before doing so, we must compile the generated code from Typescript to JavaScript.
+The plugin generates source code as a Node.js package written in Typescript. We're going to add the package as a dependency of our _pia-labs-react-ui_ React app. However, before doing so, we must compile the generated code from Typescript to JavaScript.
 
 We're going to use another Maven plugin to execute two _npm_ commands:
 
 1. `npm install` - installs dependencies of the generated package
 2. `npm run build` - compiles the package using Typescript compiler
 
-Add `org.codehaus.mojo:exec-maven-plugin` to the `build > plugins` section, copying the executions from [Github](https://github.com/fidransky/kiv-pia-labs/blob/master/bikesharing-rest-typescript-client/pom.xml#L60-L84):
+Add `org.codehaus.mojo:exec-maven-plugin` to the `build > plugins` section, copying the executions from [Github](https://github.com/fidransky/kiv-pia-labs/blob/2022-2023/lab12/pia-labs-typescript-client/pom.xml#L60-L84):
 
 ```xml
 <plugin>
 	<groupId>org.codehaus.mojo</groupId>
 	<artifactId>exec-maven-plugin</artifactId>
-	<version>3.1.0</version>
+	<version>3.4.1</version>
 	<configuration>
 		<executable>npm</executable>
 		<workingDirectory>${project.build.directory}/generated-sources/openapi/</workingDirectory>
@@ -159,29 +163,31 @@ Add `org.codehaus.mojo:exec-maven-plugin` to the `build > plugins` section, copy
 Finally, add the generated and compiled REST API client as a dependency of your React app:
 
 ```sh
-npm install ..\bikesharing-rest-typescript-client\target\generated-sources\openapi\
+npm install ..\pia-labs-typescript-client\target\generated-sources\openapi\
 ```
 
-Now, you can create an instance of the generated `StandsApi` class and use it to load some data from the REST API:
+Now, you can create an instance of the generated `DamagesApi` class and use it to load some data from the REST API:
 
 ```javascript
-import { Configuration, StandsApi } from 'bikesharing-rest-typescript-client';
+import { Configuration, DamageApi } from 'pia-labs-typescript-client';
 
 // ...
 
 const basePath = 'http://localhost:8080';
 const configuration = new Configuration({ basePath });
-const standsApi = new StandsApi(configuration);
+const damageApi = new DamageApi(configuration);
 
-standsApi.retrieveStands()
-	.then((stands) => console.log(stands));
+// ...
+
+damageApi.retrieveDamage()
+	.then((data) => console.log(data));
 ```
 
 ### 3. Configure CORS
 
-CORS (_Cross Origin Resource Sharing_) is a browser feature preventing client-side apps running on a different domain (therefore cross-origin) from accessing server resources. By default, browsers block our client-side app running at `localhost:3000` from accessing data using WS API running at `localhost:8080`.
+CORS (_Cross Origin Resource Sharing_) is a browser feature preventing client-side apps running on a different domain (therefore cross-origin) from accessing server resources. By default, browsers block our client-side app running at `localhost:5173` from accessing data using WS API running at `localhost:8080`.
 
-Configure the Spring app to allow CORS for WS API from `localhost:3000` origin by extending the `BeanConfiguration` configuration class:
+Configure the Spring app to allow CORS for WS API from `localhost:5173` origin by extending the `BeanConfiguration` configuration class:
 
 ```java
 @Bean
@@ -189,7 +195,7 @@ public WebMvcConfigurer corsConfigurer() {
 	return new WebMvcConfigurer() {
 		@Override
 		public void addCorsMappings(@NonNull CorsRegistry registry) {
-			registry.addMapping("/**").allowedOrigins("http://localhost:3000");
+			registry.addMapping("/**").allowedOrigins("http://localhost:5173");
 		}
 	};
 }
@@ -208,15 +214,15 @@ npm install react-router-dom
 Create a new React function component called `Router` in `Router.tsx` file:
 
 ```ts
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import App from './App';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import App from './App'
 
 const router = createBrowserRouter([
 	{
 		path: '/',
 		element: <App/>,
 	},
-]);
+])
 
 export default function Router() {
 	return (
@@ -225,7 +231,7 @@ export default function Router() {
 }
 ```
 
-Use the newly created `Router` function component in `index.js` instead of the `App`:
+Use the newly created `Router` function component in `main.js` instead of the `App`:
 
 ```ts
 // ...
@@ -237,35 +243,32 @@ root.render(
 );
 ```
 
-Now, when accessing http://localhost:3000, React Router checks the URL first and matches it to correct route - in our case, the URL path is `/` (root) and so `App` element is rendered.
+Now, when accessing http://localhost:5173, React Router checks the URL first and matches it to correct route - in our case, the URL path is `/` (root) and so `App` element is rendered.
 
-### 5. Implement base layout and use it for _index_ page listing available bike stands
-
-> [!WARNING]  
-> This step is **not fully updated** for the 2023/2024 course.
+### 5. Implement base layout and use it for _index_ page listing reported damage
 
 **base layout:**
 
-Copy the base layout implemented with Bootstrap from the server-side app created in the last lab to `index.html` and `App.tsx` files so that:
+Implement base layout in `index.html` and `App.tsx` files so that:
 
 - non-interactive markup (such as basic layout and footer) goes to `index.html`
 - interactive components (such as header) goes to `App.tsx`
 
 Optionally, split the common header from `App.tsx` to a standalone `Header` function component and use it in `App`.
 
-**bike stands listing:**
+Optionally, add [Bootstrap](https://getbootstrap.com/docs/5.3/getting-started/introduction/) to make styling easier.
+
+**reported damage listing:**
 
 Next, create a new `Home` function component in `Home.tsx` file:
 
 ```ts
-type Props = {
-	zoomLevel?: number,
+function Home() {
+	// TODO: render a list of reported damage
+	return 'implement me'
 }
 
-export default function Home({ zoomLevel = 13 }: Props) {
-	// TODO: render a list of bike stands
-	return 'implement me';
-}
+export default Home
 ```
 
 With the `Home` component created, add another route to the `Router` component as a child of the previously created _root_ route:
@@ -273,54 +276,59 @@ With the `Home` component created, add another route to the `Router` component a
 ```ts
 {
 	path: '/',
-	element: <Layout/>,
+	element: <App />,
 	children: [
 		{
 			index: true,
-			element: <Home zoomLevel={10}/>,
+			element: <Home />,
 		},
 	],
 },
 ```
 
-Back to `Home` component:
-1. Use `useEffect` React hook to load a list of bike stands on component mount
-2. Store the loaded bike stands list to the component state defined using `useState` React hook
+Back to the `Home` component:
+
+1. Use `useState` React hook to create `damages` component state
+2. Use `useEffect` React hook to load a list of reported damage on component mount
+3. Store the loaded reported damage list to the component state
 
 ```ts
-const [ stands, setStands ] = React.useState<StandDTO[]>([]);
+const [ damages, setDamages ] = React.useState<DamageDTO[]>([])
 
 // ...
-standsApi.retrieveStands()
-	.then((stands) => {
-			setStands(stands);
-	});
+
+React.useEffect(() => {
+	damageApi.retrieveDamage()
+		.then((damages) => {
+				setDamages(damages)
+		})
+}, [])
 ```
 
-Finally, render the bike stands list stored in the component state in a list:
+Finally, render the reported damage list stored in the component state in a list:
 
 ```ts
 return <ul>
-	{stands.map((stands) => {
+	{damages.map((damage) => {
 		return (
-			<li key={stand.id}>
-				{stand.name}
+			<li key={damage.id}>
+				{damage.description}
 			</li>
-		);
+		)
 	})}
-</ul>;
+</ul>
 ```
 
 ### 6. Split WS API calls into a service
 
 In server-side apps, it's not advised to call repositories directly from controllers in the sake of layer separation. Instead, we created a service layer and domain objects sitting and used it to transfer data from controllers to repositories and back.
 
-Same principle applies to client-side apps too. We shouldn't call methods of the generated `StandsApi` class directly from components but rather:
+Same principle applies to client-side apps too. We shouldn't call methods of the generated `DamageApi` class directly from components but rather:
 
 1. define domain objects as Typescript types in `types.ts` file
-2. create a service layer calling `StandsApi` methods and mapping value objects (_VOs_) to domain objects in `StandService.ts` file
+2. create a service layer calling `Api` methods and mapping data transfer objects (_DTOs_) to domain objects in `DamageService.ts` file
 
-Then, we use the newly created `StandService` in our `Home` function component.
+Then, we use the newly created `DamageService` in our `Home` function component.
 
 ### 7. Generate GraphQL client (optional)
 
@@ -338,7 +346,7 @@ Create GraphQL codegen's configuration in `codegen.ts` file:
 import type { CodegenConfig } from '@graphql-codegen/cli'
 
 const config: CodegenConfig = {
-	schema: '../bikesharing-graphql-api/src/main/resources/graphql/schema.graphqls',
+	schema: '../pia-labs-ws/src/main/resources/graphql/schema.graphqls',
 	generates: {
 		'./src/generated-types.ts': {
 			plugins: ['typescript'],
@@ -356,7 +364,7 @@ graphql-codegen
 
 Implement `GraphQLClient` and `GraphQLMappers`.
 
-Use `GraphQLClient` in `StandService` to load bike stands using GraphQL API instead of REST API. No changes in other parts of the app are needed thanks to proper code layer separation.
+Use `GraphQLClient` in `DamageService` to load reported damage using GraphQL API instead of REST API. No changes in other parts of the app are needed thanks to proper code layer separation.
 
 ## Sources
 
