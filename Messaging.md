@@ -15,7 +15,7 @@ This is publish-subscribe messaging model in practice. Effectively, there may be
 1. **topic** - each produced message is delivered to **all** subscribed consumers (possibly multiple times)
 2. **queue** - each produced message is delivered to **one** subscribed consumer (possibly multiple times)
 
-The strategy determines the destination that messages are published to and consumed from. Additionally to consuming messages sent to a pre-determined destination, message brokers also allow consumers to specify destinations with wildcards. See [ActiveMQ documentation](https://activemq.apache.org/wildcards.html) for examples.
+The strategy determines the destination that messages are published to and consumed from. Additionally to consuming messages sent to a pre-determined destination, message brokers also allow consumers to specify destinations with wildcards. See [Artemis documentation](https://activemq.apache.org/components/artemis/documentation/latest/wildcard-syntax.html#wildcard-syntax) for examples.
 
 #### Protocol
 
@@ -31,72 +31,68 @@ While this technique surely helps to reduce code coupling, it doesn't scale. Sin
 
 ## Practice
 
-### 1. Publish an event when a new message is sent
+### 1. Publish an event when a new damage is reported
 
-Create a new `BikeLocationUpdatedEvent` class as a wrapper of a new `Location` set to a `Bike`.
+Create a new `DamageReportedEvent` class as a wrapper of a new `Damage`.
 
-Use DI to autowire `ApplicationEventPublisher` to `BikeService`.
+Use DI to autowire `ApplicationEventPublisher` to `DamageService`.
 
-Extend the `BikeService.updateBikeLocation` method to use `ApplicationEventPublisher` to publish the `BikeLocationUpdatedEvent` when a message is successfully sent.
+Extend the `DamageService.create` method to use `ApplicationEventPublisher` to publish the `DamageReportedEvent` when damage is successfully created.
 
 ### 2. Listen for the event
 
-Create a new `@Service` class with a single method accepting `BikeLocationUpdatedEvent` as its only parameter. The name of the class and the method is not important.
+Create a new `@Service` class with a single method accepting `DamageReportedEvent` as its only parameter. The name of the class and the method is not important.
 
-Make the method log location's coordinates.
+Make the method log damage impaired user.
 
-Make the method listen for `BikeLocationUpdatedEvent` application events using `@EventListener` annotation.
+Make the method listen for `DamageReportedEvent` application events using `@EventListener` annotation.
 
-### 3. Forward the sent message to message broker
+### 3. Forward the reported damage to message broker
 
 #### 3.1 Start and explore ActiveMQ
 
-Start Apache ActiveMQ message broker using Docker:
-
-```sh
-docker run -it --rm --name activemq -p 61614:61614 -p 61616:61616 -p 8161:8161 rmohr/activemq
-```
+Start ActiveMQ Artemis message broker using Docker: https://activemq.apache.org/components/artemis/documentation/latest/docker.html#official-images
 
 Note the port mappings:
 
 - port 8161 serves broker management UI
-- port 61614 allows WebSocket connections
 - port 61616 allows JMS connections
 
 Go to http://localhost:8161 and explore the broker management UI.
 
 #### 3.2 Configure JMS
 
-Add `org.springframework.boot:spring-boot-starter-activemq` dependency to _bikesharing-rest-api_ module.
+Add `org.springframework.boot:spring-boot-starter-artemis` dependency to _pia-labs-core_ module.
 
-Define a new `JmsTemplate` bean using JMS connection factory, setting it to use pub-sub (topic) messaging strategy.
+Configure JMS connection using Spring Boot properties:
+
+```
+spring.artemis.mode=native
+spring.artemis.broker-url=tcp://localhost:61616
+spring.artemis.user=artemis
+spring.artemis.password=artemis
+```
 
 #### 3.3 Send message using `JmsTemplate`
 
-Extend your class with `@EventListener` method to autowire `JmsTemplate` bean.
+Extend your `MessageListener` class to autowire `JmsTemplate` bean.
 
-Use `JmsTemplate.convertAndSend` method to forward the sent message to the message broker with destination set to `kiv.pia.bikesharing.bike.{bikeId}` (replace the `bikeId` with actual value).
+Use `JmsTemplate.convertAndSend` method to forward the reported damage to the message broker with destination set to `kiv.pia.labs.damage.{damageId}` (replace the `damageId` with actual value).
 
-Now, `JmsTemplate` fails to send the message because it cannot be serialized. To fix it, let's serialize the message to JSON first.
+Now, `JmsTemplate` fails to send the message because it cannot be serialized. To fix it, make all the classes `Serializable`.
 
-#### 3.4 Configure `MessageConverter`
-
-Define a new `MessageConverter` bean, using its `MappingJackson2MessageConverter` implementation backed by `ObjectMapper`.
-
-Make the previously defined `JmsTemplate` bean use the new `MessageConverter`.
-
-#### 3.5 Try that it works
+#### 3.4 Try that it works
 
 With the message broker running in Docker, open its management UI at http://localhost:8161.
 
-Start your app as usual and send some messages to a chat room.
+Start your app as usual and report some damage - either via UI or WS API.
 
-Go to http://localhost:8161/admin/topics.jsp and check that some topics were created and there are some messages enqueued.
+Go to http://localhost:8161/console/artemis/artemisQueues and check that some queues were created and there are some messages enqueued.
 
 ### 4. Consume messages and pass them to streaming WS API
 
 > [!WARNING]  
-> This step is **not updated** for the 2023/2024 course.
+> This step is **not updated** for the 2024/2025 course.
 
 #### 4.1 Add WebSocket support for GraphQL WS API
 
@@ -145,7 +141,8 @@ Examples:
 
 ## Sources
 
-- https://hub.docker.com/r/rmohr/activemq
+- https://mailpit.axllent.org/docs/install/docker/
+- https://activemq.apache.org/components/artemis/documentation/latest/docker.html#official-images
 - https://stomp-js.github.io/guide/stompjs/using-stompjs-v5.html
-- https://activemq.apache.org/wildcards
+- https://activemq.apache.org/components/artemis/documentation/latest/wildcard-syntax.html#wildcard-syntax
 - https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/jms/annotation/JmsListener.html
