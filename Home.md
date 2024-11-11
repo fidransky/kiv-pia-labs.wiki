@@ -16,4 +16,4 @@ Each topic has its own wiki page.
 10. **cancelled** [~~Database access~~](https://github.com/fidransky/kiv-pia-labs/wiki/Database-access) (19.11.)
 11. **cancelled** [~~Security~~](https://github.com/fidransky/kiv-pia-labs/wiki/Security) (26.11.)
 12. [Web app testing](https://github.com/fidransky/kiv-pia-labs/wiki/Testing) (3.12.)
-13. Semester project evaluation (10.12.)
+13. Semester project consultations (10.12.)
