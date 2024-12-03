@@ -17,7 +17,7 @@ Authentication is the act of validating that users are whom they claim to be. Th
 Complete an authentication process with:
 
 - passwords
-- one-time pins (OTP)
+- one-time password (OTP)
 - authentication apps
 - biometrics
 
@@ -49,7 +49,7 @@ There are two types of XSS attacks:
 In Reflected or Nonpersistent XSS, untrusted user data is submitted to a web application, which is immediately returned in the response, adding untrustworthy content to the page. The web browser assumes the code came from the web server and executes it. This might allow a hacker to send you a link that, when followed, causes your browser to retrieve your private data from a site you use and then make your browser forward it to the hacker's server.
 
 ```
-http://localhost:8080/pia-labs/spring/?q=<script>alert('Reflected XSS');</script>
+http://localhost:8080/hello?from=<script>alert('Reflected XSS');</script>
 ```
 
 **Stored XSS**
@@ -57,7 +57,7 @@ http://localhost:8080/pia-labs/spring/?q=<script>alert('Reflected XSS');</script
 In Stored or Persistent XSS, the attacker's input is stored by the webserver. Subsequently, any future visitors may execute that malicious code.
 
 ```html
-<script>window.addEventListener('DOMContentLoaded', () => { document.querySelector('#messageText').value = 'Stored XSS'; document.forms[1].submit(); });</script>
+<script>window.addEventListener('DOMContentLoaded', () => { document.querySelector('#descriptionField').value = 'Stored XSS'; document.forms[1].submit(); });</script>
 ```
 
 #### 1.2 Cross Site Request Forgery (CSRF)
@@ -70,90 +70,72 @@ https://jsbin.com/kugawaqeji/edit?html,js,output
 
 ### 2. Implement authentication
 
-Add Spring Security BOM (Bill of Materials) dependency to the _pia-labs_ parent module:
-
-```xml
-<groupId>org.springframework.security</groupId>
-<artifactId>spring-security-bom</artifactId>
-<version>5.7.5</version>
-```
-
-**NOTE:** If you're using Spring WebFlux, make sure to use release candidate (RC) version `5.8.0-RC1` of Spring Security because of [a bug](https://github.com/spring-projects/spring-security/issues/11716) impacting our chat rooms app.  
-To use RC versions, you'll also need to [configure Spring milestone repository](https://docs.spring.io/spring-security/reference/getting-spring-security.html#maven-repositories) so that Maven downloads the dependencies from there.
-
-Further differences between Spring MVC and Spring WebFlux are noted below.
-
 #### 2.1 Add Spring Security dependencies
 
-Add `org.springframework.security:spring-security-core` dependency to _pia-labs-core_ submodule.
-
-Add `org.springframework.security:spring-security-config` and `org.springframework.security:spring-security-web` dependencies to _pia-labs-web_ submodule.
+Add `org.springframework.boot:spring-boot-starter-security` dependency to _pia-labs-core_ module.
 
 #### 2.2 Implement authentication in core
 
 Spring Security authentication consists of implementing two interfaces in custom application classes:
 
-1. in `User` domain class, implement `org.springframework.security.core.userdetails.UserDetails`
-2. in `UserService` service class, implement:
-    - `org.springframework.security.core.userdetails.ReactiveUserDetailsService` (Spring WebFlux)
-    - `org.springframework.security.core.userdetails.UserDetailsService` (Spring MVC)
+1. in `User` domain class, implement `org.springframework.security.core.userdetails.UserDetails` interface
+2. in `UserService` service class, implement `org.springframework.security.core.userdetails.UserDetailsService` interface (Spring MVC)
 
-Additionally, you'll need to extend `UserRepository` and its implementation so that `UserService` can actually retrieve the stored user data from its `findByUsername` method.
+Additionally, you'd need to implement `UserRepository` so that `UserService` can actually retrieve the stored user data from its `findByUsername` method.
 
-Finally, implement `getCurrentUser` method in `UserService` to retrieve the currently authenticated user from security context (Spring WebFlux):
+Finally, implement `getCurrentUser` method in `UserService` to retrieve the currently authenticated user from security context (Spring MVC):
 
 ```java
-public Mono<User> getCurrentUser() {
-	return ReactiveSecurityContextHolder.getContext()
-			.map(securityContext -> (User) securityContext.getAuthentication().getPrincipal());
+public User getCurrentUser() {
+	var authentication = SecurityContextHolder.getContext().getAuthentication();
 
-	// use SecurityContextHolder in Spring MVC
+	if (authentication.getPrincipal() instanceof UserDetails user) {
+		return (User) loadUserByUsername(user.getUsername());
+	}
+
+	throw new IllegalStateException("Authentication principal is not a supported user object.");
 }
 ```
 
 #### 2.3 Configure web security
 
-Create a new `@Configuration` `SecurityConfig` class in _pia-labs_web_ submodule.
+Create a new `@Configuration` class called `SecurityConfigation` in _pia-labs_ui_ module.
 
-Define a `SecurityWebFilterChain` bean using `ServerHttpSecurity` as its dependency (Spring WebFlux):
+Add `@EnableWebSecurity(debug = true)` annotation to the `SecurityConfigation` class.
+
+Define a `SecurityFilterChain` bean using `HttpSecurity` as its dependency (Spring MVC):
 
 ```java
 @Bean
-public SecurityWebFilterChain filterChain(ServerHttpSecurity http) throws Exception {
+public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 	return http
-			.authorizeExchange()
-				.anyExchange().authenticated() // secure all controller endpoints
-				.and()
-			.httpBasic().and() // enable HTTP-basic authentication
-			.formLogin().and() // enable Spring Security form-based authentication
-			.logout().and() // enable Spring Security-generated logout page
+			.formLogin(AbstractAuthenticationFilterConfigurer::permitAll)
+			.logout(LogoutConfigurer::permitAll)
+			.authorizeHttpRequests(configurer -> configurer
+					.requestMatchers("/hello").permitAll()
+					.anyRequest().authenticated()
+			)
 			.build();
 }
 ```
-
-#### 2.4 Use currently authenticated user in UI controllers
-
-Update UI controllers' implementation to use `UserService` to retrieve the currently authenticated user wherever needed, replacing all usages of static `UserService.DEFAULT_USER` field.
 
 ### 3. Add authentication to server-side rendered UI
 
 With the authentication now implemented in core and web layer, we'll continue by printing the current user's username in the server-side rendered UI.
 
-Additionally, we'll add a logout button leading to the Spring Security-generated logout page.
+Additionally, we'll add a logout link leading to the Spring Security-generated logout page.
 
 #### 3.1 Add [Thymeleaf Spring Security integration modules](https://github.com/thymeleaf/thymeleaf-extras-springsecurity)
 
-Add `org.thymeleaf.extras:thymeleaf-extras-springsecurity5:3.0.4.RELEASE` dependency to _pia-labs-web_ submodule.
-
-Extend `ThymeleafConfig` to add Spring Security dialect to the template engine bean.
+Add `org.thymeleaf.extras:thymeleaf-extras-springsecurity6` dependencies to _pia-labs-ui_ module.
 
 #### 3.2 Show authenticated user's username and logout button in navbar
 
 In `layout.html`:
 
 1. Add security XML namespace to the HTML tag: `xmlns:sec="http://www.thymeleaf.org/extras/spring-security"`
-2. Print current user's username in navbar: `<span class="navbar-text ms-4 me-2" sec:authentication="name"></span>`
-3. Add logout button to navbar: `<a th:href="@{/logout}" class="btn btn-outline-danger">Log out</a>`
+2. Print current user's username in navbar: `<th:block sec:authentication="name" />`
+3. Add logout button to navbar: `<a th:href="@{/logout}">Log out</a>`
 
 ## Sources
 
