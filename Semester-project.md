@@ -125,4 +125,4 @@ Preferred stack: JDK 21, Maven, Spring Boot 3, MySQL, JavaScript
 
 ## Submission
 
-Submit your semester projects to Courseware, due date is January 2025 (to be specified).
+Submit your semester projects to Courseware, due date is 31 January 2025.
