@@ -4,6 +4,10 @@
 - install all necessary tools
 - Docker quick start
 
+## Why to learn web app development in the age of AI?
+
+AI tools are really good at spitting out prototypes fast but they can't support long-term enterprise-scale development - at least not yet. Additionally, experienced and knowledgeable engineers are still necessary for checking quality of resulting code and dealing with performance, security or scalability problems.
+
 ## Why Java?
 
 We know that Java isn't exactly an exciting language to learn - it's old, it's verbose, it may not be very performant. 
@@ -18,9 +22,9 @@ IntelliJ IDEA by JetBrains is a popular IDE (integrated development environment)
 
 **Alternatives:** Eclipse, Netbeans, VS Code etc.
 
-### [JDK 17](https://adoptium.net/temurin/releases/?os=windows&arch=x64&package=jdk)
+### [JDK 21](https://adoptium.net/temurin/releases/?os=windows&arch=x64&package=jdk)
 
-JDK 17 is the current long term support Java Development Kit version.
+JDK 21 is the current long term support Java Development Kit version.
 Adoptium (successor of AdoptOpenJDK) is a working group providing an open-source JDK distribution to the public.
 Eclipse Temurin is the open-source Java SE build based upon OpenJDK.
 
