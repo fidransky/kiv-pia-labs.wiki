@@ -25,6 +25,4 @@ Each week's topic has its own wiki page.
 
 ## Contact
 
-Pavel Fidranský
-
 pfidrans@kiv.zcu.cz (alternatively pavel.fidransky@yoso.fi)
