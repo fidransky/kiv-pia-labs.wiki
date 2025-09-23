@@ -12,11 +12,11 @@ We'll implement a naive web app connecting language translators with customers w
 
 ### Functional Requirements
 
-- Customer creates translation projects in the service
-- Service finds suitable translator for given project, assigns the project and notifies the translator via email
+- Customer creates translation projects in the service, submitting source files (any file type) in English
+- Service finds suitable translator for given project based on the target language, assigns the project and notifies the translator via email; if no translator is found, service closes the project and notifies the customer via email
 - Translator completes the project, service notifies the customer via email
 - Customer approves/rejects completed translations and submits feedback to the project
-- Administrator resolves customer feedback, sending messages to customer/translator via email and ultimately closing the whole project
+- Administrator resolves customer feedback, sending messages to customer/translator and ultimately closing the whole project
 - Payments are not handled in any way
 
 
@@ -25,7 +25,7 @@ We'll implement a naive web app connecting language translators with customers w
 - Service provides web UI (server-side or client-side, we'll discuss both during the labs)
 - Service provides API (REST or GraphQL, we'll discuss both during the labs) described by API documentation
 - Web UI is translated to English and one more language, it allows switching languages easily
-- Users can log in using username/password and one more authentication method (passkeys, OAuth, Kerberos, WebAuthn, OTP, ...)
+- Users can log in using username/password and one more authentication method (passkeys, OAuth2, Kerberos, WebAuthn, OTP, ...)
 - Authentication details must be stored securely (e.g. hashed passwords)
 - Service can be started with one command, preferably using Docker Compose
 - Maximum upload file size must be limited (e.g. 5 MB)
@@ -51,7 +51,7 @@ We'll implement a naive web app connecting language translators with customers w
 - translatorId: uuid, nullable
 - languageCode: ISO 639-1 two-letter alpha-2 language code
 - originalFile: blob
-- translatedFile: blob
+- translatedFile: blob, nullable
 - state: enum<CREATED, ASSIGNED, COMPLETED, APPROVED, CLOSED>
 - createdAt: datetime
 
@@ -80,10 +80,11 @@ Each user role is authorized to do a different set of tasks.
 **Customer:**
 - create new projects
 - see a list of own projects
-- accept/reject own projects
+- accept completed projects
+- reject completed projects, providing feedback for the translator
 
 **Translator:**
-- see a list of assigned projects
+- see a list of assigned projects which are not closed yet, including customer feedback
 - download original project file
 - submit translated file to assigned projects
 
