@@ -1,23 +1,31 @@
-We'll implement a small web app for damage reporting to an insurance company.
+We'll implement a naive web app connecting language translators with customers who need their documents translated.
 
 
 ## Business Analysis
 
 ### Actors
 
-1. insurance company investigator
-2. insured (bicycle)
-3. impaired (motorbike)
+- Customer
+- Translator
+- Administrator
 
-### Use cases
 
-- insured reports the damage
-- investigator requests relevant documents
-- insured uploads relevant documents
-- impaired uploads relevant documents
-- investigator approves uploaded documents
-- investigator approves/rejects reported damage
-- insured/impaired communicates with the investigator via chat/email
+### Functional Requirements
+
+- Customer submits translation projects to the service
+- Service finds suitable translator for given project, assigns the project and notifies the translator
+- Translator submits the result, service notifies the customer
+- Customer approves/rejects the result
+- Administrator resolves customer complaints
+
+
+### Non-Functional Requirements
+
+- Service provides web UI (server-side or client-side, we'll discuss both during the labs)
+- Service provides API (REST or GraphQL, we'll discuss both during the labs) described by API documentation
+- Web UI is translated to English and one more language, it allows switching languages easily
+- Users can log in using two authentication methods (username/password, passkeys, OAuth, Kerberos, WebAuthn, OTP, ...)
+- Service can be started with one command, preferably using Docker Compose
 
 
 ## Technical Analysis
@@ -28,79 +36,56 @@ We'll implement a small web app for damage reporting to an insurance company.
 - id: uuid
 - name: alphanumeric string
 - emailAddress: alphanumeric string; unique
-- role: INSURED, IMPAIRED, INVESTIGATOR
+- role: enum<CUSTOMER, TRANSLATOR, ADMINISTRATOR>
 
-**Damage:**
-- id: uuid
-- insured: uuid
-- impaired: uuid
-- timestamp: datetime
-- location: coordinates (longitude and latitude)
-- description: string
-- state: STARTED, PROCESSING, APPROVED, REJECTED, CLOSED
+**TranslatorLanguage:**
+- translatorId: uuid
+- languageCode: ISO 639-1 two-letter alpha-2 language code
 
-**Document:**
-- id: uuid
-- damage: uuid
-- timestamp: datetime
-- description: alphanumeric string
-- state: REQUESTED, UPLOADED
-- data: blob
+**Project:**
+- customerId: uuid
+- translatorId: uuid, nullable
+- languageCode: ISO 639-1 two-letter alpha-2 language code
+- originalFile: blob
+- translatedFile: blob
+- state: enum<CREATED, ASSIGNED, COMPLETED, CLOSED>
+- createdAt: datetime
+
 
 ### Data Hierarchy
 
-- User -> Damage (1:N): Same _User_ may report many damages in time. Same _User_ may act as both impaired and insured in many reported damages.
-- Damage -> Document (1:N): There is usually many _Documents_ uploaded to a single _Damage_.
+- Translator -> TranslatorLanguage (1:N) - One translator can work with several languages.
+- Customer -> Project (1:N) - One customer can submit many projects.
+- Translator -> Project (1:N) - One translator can work on many project at the same time.
+
 
 ### Authorization
 
 Each user role is authorized to do a different set of tasks.
 
 **Anonymous:**
+- register as a customer
+- register as a translator
 - log in
-- check damage state by unique ID
 
-**Insured:**
-- view a list of reported damage
-- report new damage
-- check damage state
-- upload requested documents to existing damage
-- communicate with the damage investigator
+**Customer:**
+- create new projects
+- see a list of own projects
+- accept/reject own projects
 
-**Impaired:**
-- check damage state
-- upload requested documents to existing damage
-- communicate with the damage investigator
+**Translator:**
+- see a list of assigned projects
+- download original project file
+- submit translated file to assigned projects
 
-**Investigator:**
-- see a list of unresolved reported damage
-- request documents for reported damage investigation
-- approve uploaded documents
-- approve/reject reported damage
-- communicate with insured/impaired
-
-
-## Features
-
-Service provides web UI (server-side or client-side, we'll discuss both during the labs).
-
-Service provides API (REST or GraphQL, we'll discuss both during the labs) described by API documentation.
-
-Service enables _User_ communication via WebSockets.
-
-Web UI is translated to English and one more language, it allows switching languages easily.
-
-Users can log in using two authentication methods (username/password, OAuth, Kerberos, WebAuthn, OTP, ...).
-
-
-## Deployment and Maintenance
-
-Service can be run with one command, preferably using Docker Compose.
+**Administrator:**
+- see a list of all projects
+- send a message to customers/translators
 
 
 ## Allowed Technology
 
-If I've heard of it, it's allowed.
+_If I've heard of it, it's allowed._
 
 For dynamically typed languages with optional type system, using types is mandatory. That is: Node.js with Typescript, PHP with type declarations etc.
 
@@ -125,4 +110,4 @@ Preferred stack: JDK 21, Maven, Spring Boot 3, MySQL, JavaScript
 
 ## Submission
 
-Submit your semester projects to Courseware, due date is 31 January 2025.
+Submit your semester projects to Courseware, due date is 18 January 2026.
