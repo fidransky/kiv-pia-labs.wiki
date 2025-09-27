@@ -59,6 +59,8 @@ We'll implement a naive web app connecting language translators with customers w
 
 ```mermaid
 stateDiagram-v2
+    direction LR
+
     [*] --> Created
     Created --> Assigned
     Assigned --> Completed
