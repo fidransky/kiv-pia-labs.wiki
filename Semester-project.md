@@ -55,11 +55,25 @@ We'll implement a naive web app connecting language translators with customers w
 - state: enum<CREATED, ASSIGNED, COMPLETED, APPROVED, CLOSED>
 - createdAt: datetime
 
+**Project state transitions:**
+
+```mermaid
+stateDiagram-v2
+    [*] --> Created
+    Created --> Assigned
+    Assigned --> Completed
+    Completed --> Approved
+    Approved --> Closed
+    Closed --> [*]
+
+    Completed --> Assigned
+    Created --> Closed
+```
+
 **Feedback:**
 - projectId: uuid
 - text: string
 - createdAt: datetime
-
 
 ### Data Hierarchy
 
