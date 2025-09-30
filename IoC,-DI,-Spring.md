@@ -116,7 +116,7 @@ There are three ways to handle this problem:
 
 ### 1. Add Spring Boot
 
-Use preconfigured [Spring Boot Initializr](https://start.spring.io/#!type=maven-project&language=java&platformVersion=3.3.4&packaging=jar&jvmVersion=21&groupId=cz.zcu.kiv.pia&artifactId=pia-labs&name=KIV%2FPIA%20semester%20project&description=KIV%2FPIA%20semester%20project&packageName=cz.zcu.kiv.pia.labs&dependencies=web) to **explore Spring Boot application base**.
+Use preconfigured [Spring Boot Initializr](https://start.spring.io/#!type=maven-project&language=java&platformVersion=3.5.6&packaging=jar&jvmVersion=21&groupId=cz.zcu.kiv.pia&artifactId=pia-labs&name=KIV%2FPIA%20semester%20project&description=KIV%2FPIA%20semester%20project&packageName=cz.zcu.kiv.pia.labs&dependencies=web) to **explore Spring Boot application base**.
 
 Merge generated `pom.xml` with the existing `pom.xml`. Copy everything else (classes, properties) to corresponding paths in your project.
 
