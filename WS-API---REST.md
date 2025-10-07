@@ -2,7 +2,7 @@
 
 - learn about web service (WS) APIs in general
 - create API specs in OpenAPI
-- implement RESTful API using API-first approach
+- implement RESTful API using contract-first approach
 
 ## Terms and theory
 
@@ -12,9 +12,9 @@ Web service APIs in general are application APIs callable from other application
 
 As with any API, what makes a good WS API is not only its implementation but (just as importantly) its documentation. Without an up-to-date, exhaustive and precise documentation, clients are forced to try what works and fail repeatedly, rather than implement an optimal solution on the first(-ish) try.
 
-### API-first vs. code-first approach
+### contract-first vs. code-first approach
 
-In **API-first** approach, solution architects design the API first and test it in the wild, without implementing a single line of code. Only then, programmers grab the API specs and start implementing the API - possibly the server- and client-side at the same time. Ideally, the API specs are used to generate some baseline code, making the code generation a part of the development process. That way, the API is guaranteed to remain in sync with the documentation.
+In **contract-first** approach, solution architects design the API first and test it in the wild, without implementing a single line of code. Only then, programmers grab the API specs and start implementing the API - possibly the server- and client-side at the same time. Ideally, the API specs are used to generate some baseline code, making the code generation a part of the development process. That way, the API is guaranteed to remain in sync with the documentation.
 
 In **code-first** approach, the API is implemented first and later, the API documentation is extracted from the code. Until the code is finished and annotated, API documentation is non-existent, meaning that parallel development of WS API server and clients is not possible. While suboptimal, this approach may still be used in cases where API is already implemented - you just sprinkle the code with annotations and generate the docs.
 
