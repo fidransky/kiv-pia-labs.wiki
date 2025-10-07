@@ -58,9 +58,10 @@ We are covering [OpenAPI](https://swagger.io/specification/) (evolved from Swagg
 
 - [OpenAPI Generator](https://openapi-generator.tech/) - Generator of client and server source code, documentation and more.
 - [Swagger Editor](https://editor.swagger.io/) - Online OpenAPI specs editor with syntax highlighting and linting. Not necessarily useful since OpenAPI specs are just a simple YAML file, easily editable in any text editor.
-- [Redoc](https://github.com/Redocly/redoc) - Amazing API documentation generator.
+- [Swagger UI](https://swagger.io/tools/swagger-ui/) - API visualisation and testing tool running in browser.
+- [Redoc](https://github.com/Redocly/redoc) - API documentation generator.
 - [Prism](https://github.com/stoplightio/prism) - Mock server and contract testing tool.
-- [Postman](https://www.postman.com/) - Desktop app for using WS APIs with a possibility to import OpenAPI specs. Alternatives: [Bruno](https://www.usebruno.com/), [Insomnia](https://insomnia.rest/)
+- [Bruno](https://www.usebruno.com/) - Desktop app for using WS APIs with a possibility to import OpenAPI specs. Alternatives: [Postman](https://www.postman.com/), [Insomnia](https://insomnia.rest/)
 
 ## Practice
 
