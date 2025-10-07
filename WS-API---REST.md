@@ -65,11 +65,14 @@ We are covering [OpenAPI](https://swagger.io/specification/) (evolved from Swagg
 
 ## Practice
 
+> [!WARNING]  
+> This section is **not fully updated** for the 2025/2026 course.
+
 ### 1. Create OpenAPI specs
 
 Use online [Swagger Editor](https://editor.swagger.io/) (or any text editor of your choice) to create OpenAPI specs of your app's REST API. To start, read description of [Semester Project](https://github.com/fidransky/kiv-pia-labs/wiki/Semester-project) to decide which model objects, API endpoints etc. are needed. Check [OpenAPI Specification](https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md) to learn how to create OpenAPI specs.
 
-Create a new `src/main/resources/api.yaml` OpenAPI specs file.
+Create a new `src/main/resources/static/api.yaml` OpenAPI specs file.
 
 Document your existing endpoints in the OpenAPI specs file. In my case, I have implemented the following endpoints in `HelloWorldController`:
 
@@ -86,7 +89,7 @@ Add OpenAPI annotations to the `dependencies` section of your `pom.xml` file:
 <dependency>
 	<groupId>io.swagger.core.v3</groupId>
 	<artifactId>swagger-annotations-jakarta</artifactId>
-	<version>2.2.23</version>
+	<version>2.2.38</version>
 </dependency>
 ```
 
@@ -102,13 +105,13 @@ Add Jakarta Validation API annotations to the `dependencies` section of your `po
 </dependency>
 ```
 
-Next, add OpenAPI generator plugin to the `build > plugins` section, copying the configuration from [Github](https://github.com/fidransky/kiv-pia-labs/blob/master/pom.xml#L71-L83):
+Next, add OpenAPI generator plugin to the `build > plugins` section, copying the configuration from [Github](https://github.com/fidransky/kiv-pia-labs/blob/master/kiv-pia-ws-rest/pom.xml#L79-L93):
 
 ```xml
 <plugin>
 	<groupId>org.openapitools</groupId>
 	<artifactId>openapi-generator-maven-plugin</artifactId>
-	<version>7.8.0</version>
+	<version>7.16.0</version>
 	<executions>
 		<execution>
 			<phase>generate-sources</phase>
