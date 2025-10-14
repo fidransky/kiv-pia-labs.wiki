@@ -75,7 +75,7 @@ Next, add _GraphQL Java_ common runtime dependency - a shared library used in ge
 <dependency>
 	<groupId>com.graphql-java-generator</groupId>
 	<artifactId>graphql-java-common-runtime</artifactId>
-	<version>2.8</version>
+	<version>3.0.1</version>
 </dependency>
 ```
 
@@ -85,7 +85,7 @@ Finally, configure the Maven plugin to the `build > plugins` section:
 <plugin>
 	<groupId>com.graphql-java-generator</groupId>
 	<artifactId>graphql-maven-plugin</artifactId>
-	<version>2.8</version>
+	<version>3.0.1</version>
 	<configuration>
 		<mode>server</mode>
 		<packageName>cz.zcu.kiv.pia.labs.graphql</packageName>
@@ -110,7 +110,7 @@ By default, GraphQL Java doesn't understand our custom `DateTime` scalar. Add `g
 <dependency>
 	<groupId>com.graphql-java</groupId>
 	<artifactId>graphql-java-extended-scalars</artifactId>
-	<version>21.0</version>
+	<version>24.0</version>
 </dependency>
 ```
 
@@ -167,34 +167,34 @@ With Spring for GraphQL, GraphQL operations are implemented as controller method
 
 Operation names need to match their respective name in the schema (but they can be also set using the `name` property on the annotation). Operation attributes are mapped to method parameters annotated with `@Argument`. Just like with operations, attribute names must match the name in the schema (but again, can be set using the `name` property).
 
-#### 7.1 Implement `retrieveDamage` query
+#### 7.1 Implement `retrieveProjects` query
 
-As an example, let's implement the `retrieveDamage` query now. Add a new `retrieveDamage` method to the `GraphQLController` class and annotate the method with `@QueryMapping`:
+As an example, let's implement the `retrieveProjects` query now. Add a new `retrieveProjects` method to the `GraphQLController` class and annotate the method with `@QueryMapping`:
 
 ```java
 @QueryMapping
-public List<DamageDTO> retrieveDamage() {
+public List<ProjectDTO> retrieveProjects() {
 	throw new UnsupportedOperationException();
 }
 ```
 
-Next, implement the method body. Use dependency injection to autowire `DamageService` to the controller. Then, call `DamageService#retrieveReportedDamage` method to retrieve all reported damage:
+Next, implement the method body. Use dependency injection to autowire `ProjectService` to the controller. Then, call `ProjectService#getAllProjects` method to retrieve all translation projects:
 
 ```java
-return damageService.retrieveReportedDamage();
+return projectService.getAllProjects();
 ```
 
 As expected, this doesn't work: the service method returns a collection of domain objects while we need to return the generated GraphQL POJO. Map the domain objects to DTOs using any method you fancy (such as Spring `ConversionService` or [MapStruct](https://mapstruct.org/)):
 
 ```java
-return damageService.retrieveReportedDamage().stream()
-		.map(damage -> conversionService.convert(damage, DamageDTO.class))
+return projectService.getAllProjects().stream()
+		.map(project -> conversionService.convert(project, ProjectDTO.class))
 		.toList();
 ```
 
 #### 7.2. Tackle the (grand)children loading problem
 
-Additionally, we might want to extend the query so that it would be able to return users related to each reported damage as well. That's a common requirement: you query GraphQL API resources together with their children, grandchildren etc. However, it is not always the case - sometimes, fetching only the resource without all the (grand)children is sufficient and therefore, it doesn't make sense to load all the (grand)children at all times (so-called overfetching). With relational databases, you need to be especially careful here: You don't want to run into N+1 queries problem but you don't want to overfetch either.
+Additionally, we might want to extend the query so that it would be able to return users related to each translation project as well. That's a common requirement: you query GraphQL API resources together with their children, grandchildren etc. However, it is not always the case - sometimes, fetching only the resource without all the (grand)children is sufficient and therefore, it doesn't make sense to load all the (grand)children at all times (so-called overfetching). With relational databases, you need to be especially careful here: You don't want to run into N+1 queries problem but you don't want to overfetch either.
 
 Using _Spring for GraphQL_, methods annotated with `@BatchMapping` (note its `typeName` and `value` properties) are only called when the (grand)children are actually queried so they can be used to load all (grand)children at once and only when they are actually needed.
 
