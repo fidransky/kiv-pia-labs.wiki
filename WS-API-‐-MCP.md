@@ -15,7 +15,7 @@ MCP is a high level protocol created by Antropic (company behind Claude). It is 
 
 In the context of web apps, only streamable HTTP transport is applicable. It uses HTTP POST and GET requests, optionally making use of [Server-Sent Events](https://en.wikipedia.org/wiki/Server-sent_events) (SSE) to stream multiple server messages. All requests must be sent to one path, usually `/mcp`.
 
-Servers offer any of the following features to clients:
+Servers offer any of the following capabilities to clients:
 
 * tools - Functions for the AI model to execute
 * resources - Context and data, for the user or the AI model to use
