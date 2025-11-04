@@ -61,25 +61,21 @@ Next, create a new `hello.html` file in `src/main/resources/templates/` folder o
 
 Add some basic HTML and use Thymeleaf EL to inject greeting set to the `Model`.
 
-### 3. Add Thymeleaf layout dialect
+### 3. Implement base layout
 
-[Thymeleaf layout dialect](https://ultraq.github.io/thymeleaf-layout-dialect/) enables layout composition so that you don't have to repeat shared parts in each template. Add `nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect` dependency to the _pia-labs-ui_ module. Since it's added to classpath now, Spring is going pick it up and configure automatically.
+Use [Thymeleaf layout inheritance](https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html#layout-inheritance) to implement base layout of the app. Optionally, add [Bootstrap](https://getbootstrap.com/docs/5.3/getting-started/introduction/) to make styling easier.
 
-### 4. Implement base layout
-
-Use [Thymeleaf layout dialect](https://ultraq.github.io/thymeleaf-layout-dialect/) to [implement base layout](https://ultraq.github.io/thymeleaf-layout-dialect/processors/decorate/) of the app. Optionally, add [Bootstrap](https://getbootstrap.com/docs/5.3/getting-started/introduction/) to make styling easier.
-
-### 5. List reported damage
+### 5. List created projects
 
 Next, create a new `HomeController` controller class in `cz.zcu.kiv.pia.labs.controller` package of the _pia-labs-ui_ module and implement its `home` method serving HTML content at root path.
 
-Autowire `DamageService` to the controller and use it to load a list of all reported damage.
+Autowire `ProjectService` to the controller and use it to load a list of all created translation projects.
 
 Add the loaded list to `Model` and make the method return view name (e.g. `home`).
 
 Create an HTML template with filename matching the returned view name in `src/main/resources/templates/` directory of the _pia-labs-ui_ module.
 
-Render the list of reported damage in the template as HTML unordered list.
+Render the list of created projects in the template as HTML unordered list.
 
 Access the resulting page at http://localhost:8080/.
 
