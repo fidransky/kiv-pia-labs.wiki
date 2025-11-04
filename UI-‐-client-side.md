@@ -73,22 +73,14 @@ In server-side rendered apps, browser does all the heavy lifting for us. In clie
 In today's lab, we're going to create a simple UI for the app using client-side rendering. To do that, we're going to use [Vite](https://vite.dev/guide/#scaffolding-your-first-vite-project) to build a plain React app in Typescript.
 
 > [!WARNING]  
-> This section is **not fully updated** for the 2024/2025 course.
+> This section is **not fully updated** for the 2025/2026 course.
 
 ### 1. Create React app
 
 Use [Vite](https://vite.dev/guide/#scaffolding-your-first-vite-project) to generate a React app skeleton. Execute the following command in the root directory of your _pia-labs_ project:
 
 ```sh
-npm create vite@latest pia-labs-react-ui -- --template react-ts
-```
-
-Then, as instructed, go to the generated directory, install dependencies and start the React app:
-
-```sh
-cd pia-labs-react-ui
-npm install
-npm run dev
+npx create-vite pia-labs-ui-react-vite --template react-ts
 ```
 
 Open http://localhost:5173 in your browser to see what Vite generated for you.
@@ -107,13 +99,13 @@ We're going to use the previously implemented WS API to load data into our React
 
 Add yet another submodule to your _pia-labs_ Maven project called _pia-labs-typescript-client_.
 
-Add OpenAPI generator plugin to the `build > plugins` section, copying the configuration from [Github](https://github.com/fidransky/kiv-pia-labs/blob/2022-2023/lab12/pia-labs-typescript-client/pom.xml#L28-L40):
+Add OpenAPI generator plugin to the `build > plugins` section, copying the configuration from [Github](https://github.com/fidransky/kiv-pia-labs/blob/2025-2026/lab08/pia-labs-typescript-client/pom.xml#L28-L40):
 
 ```xml
 <plugin>
 	<groupId>org.openapitools</groupId>
 	<artifactId>openapi-generator-maven-plugin</artifactId>
-	<version>7.8.0</version>
+	<version>7.17.0</version>
 	<configuration>
 		<!-- copy the configuration from GitHub -->
 	</configuration>
@@ -147,7 +139,7 @@ Add `org.codehaus.mojo:exec-maven-plugin` to the `build > plugins` section, copy
 <plugin>
 	<groupId>org.codehaus.mojo</groupId>
 	<artifactId>exec-maven-plugin</artifactId>
-	<version>3.4.1</version>
+	<version>3.6.2</version>
 	<configuration>
 		<executable>npm</executable>
 		<workingDirectory>${project.build.directory}/generated-sources/openapi/</workingDirectory>
@@ -169,35 +161,33 @@ npm install ..\pia-labs-typescript-client\target\generated-sources\openapi\
 Now, you can create an instance of the generated `DamagesApi` class and use it to load some data from the REST API:
 
 ```javascript
-import { Configuration, DamageApi } from 'pia-labs-typescript-client';
+import { Configuration, ProjectsApi } from 'pia-labs-typescript-client';
 
 // ...
 
-const basePath = 'http://localhost:8080';
+const basePath = 'http://localhost:8080/v1';
 const configuration = new Configuration({ basePath });
-const damageApi = new DamageApi(configuration);
+const projectsApi = new ProjectsApi(configuration);
 
 // ...
 
-damageApi.retrieveDamage()
-	.then((data) => console.log(data));
+return projectsApi.createProject({ createProjectRequest });
 ```
 
 ### 3. Configure CORS
 
 CORS (_Cross Origin Resource Sharing_) is a browser feature preventing client-side apps running on a different domain (therefore cross-origin) from accessing server resources. By default, browsers block our client-side app running at `localhost:5173` from accessing data using WS API running at `localhost:8080`.
 
-Configure the Spring app to allow CORS for WS API from `localhost:5173` origin by extending the `BeanConfiguration` configuration class:
+Configure the Spring app to allow CORS for WS API from `localhost:5173` origin by creating a new `CORSConfiguration` configuration class:
 
 ```java
-@Bean
-public WebMvcConfigurer corsConfigurer() {
-	return new WebMvcConfigurer() {
-		@Override
-		public void addCorsMappings(@NonNull CorsRegistry registry) {
-			registry.addMapping("/**").allowedOrigins("http://localhost:5173");
-		}
-	};
+@Configuration
+public class CORSConfiguration implements WebMvcConfigurer {
+    @Override
+    public void addCorsMappings(@NonNull CorsRegistry registry) {
+        registry.addMapping("/**")
+                .allowedOrigins("http://localhost:5173");
+    }
 }
 ```
 
@@ -231,7 +221,7 @@ export default function Router() {
 }
 ```
 
-Use the newly created `Router` function component in `main.js` instead of the `App`:
+Use the newly created `Router` function component in `main.tsx` instead of the `App`:
 
 ```ts
 // ...
