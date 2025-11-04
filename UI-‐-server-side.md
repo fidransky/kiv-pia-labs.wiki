@@ -65,7 +65,7 @@ Add some basic HTML and use Thymeleaf EL to inject greeting set to the `Model`.
 
 Use [Thymeleaf layout inheritance](https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html#layout-inheritance) to implement base layout of the app. Optionally, add [Bootstrap](https://getbootstrap.com/docs/5.3/getting-started/introduction/) to make styling easier.
 
-### 5. List created projects
+### 4. List created projects
 
 Next, create a new `HomeController` controller class in `cz.zcu.kiv.pia.labs.controller` package of the _pia-labs-ui_ module and implement its `home` method serving HTML content at root path.
 
