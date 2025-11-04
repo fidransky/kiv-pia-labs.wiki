@@ -10,7 +10,7 @@ Each week's topic has its own wiki page.
 4. [WS API - REST](https://github.com/fidransky/kiv-pia-labs/wiki/WS-API---REST) (7.10.)
 5. [WS API - GraphQL](https://github.com/fidransky/kiv-pia-labs/wiki/WS-API---GraphQL) (14.10.)
 6. [WS API - MCP](https://github.com/fidransky/kiv-pia-labs/wiki/WS-API-%E2%80%90-MCP) (21.10.)
-7. [UI](https://github.com/fidransky/kiv-pia-labs/wiki/UI) (4.11.)
+7. UI - [server-side](https://github.com/fidransky/kiv-pia-labs/wiki/UI-%E2%80%90-server-side) and [client-side](https://github.com/fidransky/kiv-pia-labs/wiki/UI-%E2%80%90-client-side) (4.11.)
 8. Semester project consultations / Rector's Day (11.11.)
 9. [Messaging](https://github.com/fidransky/kiv-pia-labs/wiki/Messaging) (18.11.)
 10. [Database access](https://github.com/fidransky/kiv-pia-labs/wiki/Database-access) (25.11.)
