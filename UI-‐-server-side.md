@@ -48,7 +48,7 @@ Create a new _pia-labs-ui_ module and add Thymeleaf Spring Boot starter dependen
 
 With Thymeleaf added, use it to render greeting returned by `sayHello` method of `HelloWorldController` from _pia-labs-ws_ module instead of returning HTML directly. To do that:
 
-1. copy [`HelloWorldController` implemented during the third lab](https://github.com/fidransky/kiv-pia-labs/blob/2024-2025/lab03/src/main/java/cz/zcu/kiv/pia/labs/controller/HelloWorldController.java)
+1. copy [`HelloWorldController` implemented during the third lab](https://github.com/fidransky/kiv-pia-labs/blob/2025-2026/lab03/pia-labs-ui/src/main/java/cz/zcu/kiv/pia/labs/controller/HelloWorldController.java)
 2. remove `@ResponseBody` annotation from the class - we're going to return view name to be rendered instead of actual HTML
 3. add `Model` argument to the `sayHello` method - the object is injected automatically by Spring
 4. add `from` parameter as an attribute to the `Model` using its `addAttribute` method
