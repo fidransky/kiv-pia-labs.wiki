@@ -137,4 +137,4 @@ Preferred stack: JDK 21, Maven, Spring Boot 3, MySQL, JavaScript
 
 ## Submission
 
-Submit your semester projects to Courseware, due date is 18 January 2026.
+Submit your semester projects to [Courseware](https://courseware.zcu.cz/portal/studium/courseware/kiv/pia-e/samostatna-prace/index.html), due date is 18 January 2026.
