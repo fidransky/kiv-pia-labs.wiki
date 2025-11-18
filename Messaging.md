@@ -2,7 +2,6 @@
 
 - learn about messaging and application events
 - pass message from application to message broker and back
-- finish streaming WS API implementation
 
 ## Terms and theory
 
@@ -31,23 +30,23 @@ While this technique surely helps to reduce code coupling, it doesn't scale. Sin
 
 ## Practice
 
-### 1. Publish an event when a new damage is reported
+### 1. Publish an event when a translation project is completed
 
-Create a new `DamageReportedEvent` class as a wrapper of a new `Damage`.
+Create a new `ProjectCompletedEvent` class as a wrapper of a completed `Project`.
 
-Use DI to autowire `ApplicationEventPublisher` to `DamageService`.
+Use DI to autowire `ApplicationEventPublisher` to `ProjectService`.
 
-Extend the `DamageService.create` method to use `ApplicationEventPublisher` to publish the `DamageReportedEvent` when damage is successfully created.
+Extend the `ProjectService.completeProject` method to use `ApplicationEventPublisher` to publish the `ProjectCompletedEvent` when a project is successfully completed.
 
 ### 2. Listen for the event
 
-Create a new `@Service` class with a single method accepting `DamageReportedEvent` as its only parameter. The name of the class and the method is not important.
+Create a new `@Service` class with a single method accepting `ProjectCompletedEvent` as its only parameter. The name of the class and the method is not important.
 
-Make the method log damage impaired user.
+Make the method log the completed project.
 
-Make the method listen for `DamageReportedEvent` application events using `@EventListener` annotation.
+Make the method listen for `ProjectCompletedEvent` application events using `@EventListener` annotation.
 
-### 3. Forward the reported damage to message broker
+### 3. Forward the completed project to message broker
 
 #### 3.1 Start and explore ActiveMQ
 
@@ -77,7 +76,7 @@ spring.artemis.password=artemis
 
 Extend your `MessageListener` class to autowire `JmsTemplate` bean.
 
-Use `JmsTemplate.convertAndSend` method to forward the reported damage to the message broker with destination set to `kiv.pia.labs.damage.{damageId}` (replace the `damageId` with actual value).
+Use `JmsTemplate.convertAndSend` method to forward the completed project to the message broker with destination set to `kiv.pia.labs.project.{projectId}` (replace the `projectId` with actual value).
 
 Now, `JmsTemplate` fails to send the message because it cannot be serialized. To fix it, make all the classes `Serializable`.
 
@@ -85,14 +84,14 @@ Now, `JmsTemplate` fails to send the message because it cannot be serialized. To
 
 With the message broker running in Docker, open its management UI at http://localhost:8161.
 
-Start your app as usual and report some damage - either via UI or WS API.
+Start your app as usual, create a new translation project and complete it via UI.
 
 Go to http://localhost:8161/console/artemis/artemisQueues and check that some queues were created and there are some messages enqueued.
 
 ### 4. Consume messages and pass them to streaming WS API
 
 > [!WARNING]  
-> This step is **not updated** for the 2024/2025 course.
+> This step is **not updated** for the 2025/2026 course.
 
 #### 4.1 Add WebSocket support for GraphQL WS API
 
