@@ -23,7 +23,7 @@ We'll implement a naive web app connecting language translators with customers w
 ### Non-Functional Requirements
 
 - Service provides web UI (server-side or client-side, we'll discuss both during the labs)
-- Service provides API (REST or GraphQL, we'll discuss both during the labs) described by API documentation
+- Service provides WS API (REST or GraphQL, we'll discuss both during the labs) described by API documentation. At minimum, WS API for project creation module must be implemented
 - Web UI is translated to English and one more language, it allows switching languages easily
 - Users can log in using username/password and one more authentication method (passkeys, OAuth2, Kerberos, WebAuthn, OTP, ...)
 - Authentication details must be stored securely (e.g. hashed passwords)
