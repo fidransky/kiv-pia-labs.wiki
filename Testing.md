@@ -1,7 +1,7 @@
 **TOTD:**
 
 - learn about test pyramid and different test types
-- implement unit, integration and e2e tests of our bikesharing app
+- implement unit, integration and e2e tests of the project
 
 ## Terms and theory
 
@@ -65,27 +65,27 @@ Following e2e testing tools are commonly used (not only in Java):
 
 ### 1. Configure environment
 
-Add maven-surefire-plugin and maven-failsafe-plugin to _bikesharing-core_ and _bikesharing-repository-jdbctemplate_ submodules. Learn about their differences [here](https://www.baeldung.com/maven-surefire-vs-failsafe).
+Add maven-surefire-plugin and maven-failsafe-plugin to _pia-labs-core_ and _pia-labs-repository-jdbcclient_ submodules. Learn about their differences [here](https://www.baeldung.com/maven-surefire-vs-failsafe).
 
 ### 2. Implement core unit tests
 
 Use JUnit Jupiter and Mockito to implement unit tests of core services.
 
-Add `org.junit.jupiter:junit-jupiter`, `org.mockito:mockito-core` and [`org.mockito:mockito-junit-jupiter`](https://www.baeldung.com/mockito-junit-5-extension) dependencies to _core_ and implement unit tests of _StandService_ using Mockito to mock and inject _StandRepository_.
+Add `org.springframework.boot:spring-boot-starter-test` dependency to _core_ and implement unit tests of _ProjectService_ using Mockito to mock and inject _ProjectRepository_.
 
 ### 3. Implement JDBC integration tests
 
 Use Spring TestContext Framework and Testcontainers to implement integration tests of JDBC implementation of repository interfaces.
 
-Add `org.springframework:spring-test` dependency together with [Testcontainers dependencies](https://www.testcontainers.org/test_framework_integration/junit_5/) to _bikesharing-repository-jdbctemplate_ submodule.
+Add `org.springframework.boot:spring-boot-starter-test` dependency together with [Testcontainers dependencies](https://www.testcontainers.org/test_framework_integration/junit_5/) to _pia-labs-repository-jdbcclient_ submodule.
 
-Use Testcontainers to start MySQL container in Docker prior to running integration tests of _JdbcTemplateStandRepository_ implementation.
+Use Testcontainers to start MySQL container in Docker prior to running integration tests of _JdbcClientProjectRepository_ implementation.
 
 ### 4. Implement web end-to-end tests
 
 Use Playwright to implement e2e tests of the web user interface.
 
-In the `src/test/resources/` folder of the _bikesharing-ui__ submodule, initialize Playwright test environment:
+In the `src/test/playwright/` folder of the _pia-labs-ui__ submodule, initialize Playwright test environment:
 
 ```sh
 npm init playwright@latest
@@ -94,7 +94,7 @@ npm init playwright@latest
 Then, start the app and run the following command to start Playwright Codegen:
 
 ```sh
-npx playwright codegen localhost:8080
+npx playwright codegen http://localhost:8080
 ```
 
 Copy the generated Playwright code to initialized `tests/example.spec.ts` file, edit it to actual do some [assertions](https://playwright.dev/docs/test-assertions) and execute the tests:
@@ -106,3 +106,4 @@ npx playwright test
 ## Sources
 
 - https://martinfowler.com/bliki/TestPyramid.html
+- https://spring.io/guides/gs/testing-web
