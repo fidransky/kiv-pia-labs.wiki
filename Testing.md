@@ -51,7 +51,7 @@ In Java, following integration test libraries are commonly used:
 
 End-to-end tests run similar scenarios as real clients, either using actual browsers or API calls. In both cases, a whole app is typically running and serving test requests.
 
-Following e2e testing tools are commonly used (not only in Java):
+Following e2e testing tools are commonly used for testing web user interfaces (not only in Java):
 
 - [**Playwright**](https://playwright.dev/)
 - [Robot Framework](https://robotframework.org/)
@@ -60,6 +60,14 @@ Following e2e testing tools are commonly used (not only in Java):
 - [Appium](https://appium.io/)
 - [Webdriver.io](https://webdriver.io/)
 - [Puppeteer](https://pptr.dev/)
+
+Following apps are used for testing webservice APIs (again, not only in Java):
+
+- [**Bruno**](https://docs.usebruno.com)
+- [Postman](https://www.postman.com/)
+- [Insomnia](https://insomnia.rest/)
+- [SoapUI](https://www.soapui.org/)
+- [JMeter](https://jmeter.apache.org/)
 
 ## Practice
 
